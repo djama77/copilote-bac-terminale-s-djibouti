@@ -35,33 +35,44 @@ function sendJson(res, status, payload) {
 
 function parseDataUrl(value, allowedTypes) {
   if (typeof value !== "string") return null;
-  const match = value.match(/^data:([\w.+-]+\/[\w.+-]+);base64,([A-Za-z0-9+/=\r\n]+)$/);
+  const match = value.match(/^data:([\\w.+-]+\\/[\\w.+-]+);base64,([A-Za-z0-9+/=\\r\\n]+)$/);
   if (!match || !allowedTypes.includes(match[1])) return null;
-  return { mimeType: match[1], data: match[2].replace(/\s/g, "") };
+  return { mimeType: match[1], data: match[2].replace(/\\s/g, "") };
 }
 
 function normalizeHistory(history, message, subject) {
   const turns = Array.isArray(history) ? history.slice(-12) : [];
-  const contents = [];
+  const input = [];
   for (const turn of turns) {
     if (!turn || !["user", "assistant"].includes(turn.role) || typeof turn.text !== "string") continue;
     const text = turn.text.trim().slice(0, 12000);
     if (!text) continue;
-    contents.push({
-      role: turn.role === "assistant" ? "model" : "user",
-      parts: [{ text }]
+    input.push({
+      role: turn.role,
+      content: [{ type: "input_text", text }]
     });
   }
 
-  if (contents[0] && contents[0].role === "model") contents.shift();
-  const latest = contents[contents.length - 1];
-  if (!latest || latest.role !== "user" || !latest.parts[0].text.includes(message)) {
-    const prompt = [subject ? "Matière choisie : " + subject : "", message].filter(Boolean).join("\n\n");
-    contents.push({ role: "user", parts: [{ text: prompt }] });
-  } else if (subject && !latest.parts[0].text.startsWith("Matière choisie :")) {
-    latest.parts[0].text = "Matière choisie : " + subject + "\n\n" + latest.parts[0].text;
+  if (input[0] && input[0].role === "assistant") input.shift();
+  const latest = input[input.length - 1];
+  if (!latest || latest.role !== "user" || !latest.content[0].text.includes(message)) {
+    const prompt = [subject ? "Matière choisie : " + subject : "", message].filter(Boolean).join("\\n\\n");
+    input.push({ role: "user", content: [{ type: "input_text", text: prompt }] });
+  } else if (subject && !latest.content[0].text.startsWith("Matière choisie :")) {
+    latest.content[0].text = "Matière choisie : " + subject + "\\n\\n" + latest.content[0].text;
   }
-  return contents;
+  return input;
+}
+
+function extractOutput(data) {
+  if (typeof data.output_text === "string" && data.output_text.trim()) return data.output_text.trim();
+  return (data.output || [])
+    .filter(item => item.type === "message")
+    .flatMap(item => item.content || [])
+    .filter(part => part.type === "output_text" && typeof part.text === "string")
+    .map(part => part.text)
+    .join("\\n")
+    .trim();
 }
 
 export default async function handler(req, res) {
@@ -74,10 +85,10 @@ export default async function handler(req, res) {
     return sendJson(res, 405, { error: "Méthode non autorisée. Utilisez POST." });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
+  const apiKey = process.env.OPENAI_API_KEY;
+  if (!apiKey || !apiKey.trim()) {
     return sendJson(res, 503, {
-      error: "La clé GEMINI_API_KEY n'est pas encore configurée dans Vercel. Ajoutez-la dans les variables d'environnement du projet."
+      error: "Configuration IA incomplète : OPENAI_API_KEY est absente ou vide dans Vercel. Ajoutez une clé API OpenAI valide dans les variables Production, puis redéployez."
     });
   }
 
@@ -102,28 +113,39 @@ export default async function handler(req, res) {
       return sendJson(res, 400, { error: "Le fichier joint doit être un PDF valide." });
     }
 
-    const contents = normalizeHistory(body.history, message, subject);
-    const current = contents[contents.length - 1];
-    if (imageData) current.parts.push({ inlineData: imageData });
-    if (pdfData) current.parts.push({ inlineData: pdfData });
+    const input = [
+      { role: "system", content: SYSTEM_PROMPT },
+      ...normalizeHistory(body.history, message, subject)
+    ];
+    const current = input[input.length - 1];
+    if (imageData) {
+      current.content.push({
+        type: "input_image",
+        image_url: "data:" + imageData.mimeType + ";base64," + imageData.data,
+        detail: "high"
+      });
+    }
+    if (pdfData) {
+      current.content.push({
+        type: "input_file",
+        filename: "sujet.pdf",
+        file_data: "data:application/pdf;base64," + pdfData.data,
+        detail: "high"
+      });
+    }
 
-    const model = process.env.GEMINI_MODEL || "gemini-3.1-flash-lite";
-    const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" +
-      encodeURIComponent(model) + ":generateContent";
-
-    const upstream = await fetch(endpoint, {
+    const model = process.env.OPENAI_MODEL || "gpt-4.1-mini";
+    const upstream = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
       headers: {
-        "x-goog-api-key": apiKey,
+        "Authorization": "Bearer " + apiKey.trim(),
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents,
-        generationConfig: {
-          temperature: 0.3,
-          maxOutputTokens: 5000
-        }
+        model,
+        input,
+        max_output_tokens: 5000,
+        store: false
       }),
       signal: AbortSignal.timeout(60000)
     });
@@ -132,27 +154,21 @@ export default async function handler(req, res) {
     if (!upstream.ok) {
       const apiMessage = data && data.error && data.error.message
         ? data.error.message
-        : "Le service Gemini a refusé la requête.";
-      console.error("Gemini API error:", upstream.status, apiMessage);
-      const status = upstream.status === 429 ? 429 : (upstream.status === 400 ? 400 : 502);
-      return sendJson(res, status, {
-        error: "Erreur Gemini (" + upstream.status + ") : " + apiMessage
-      });
+        : "Le service OpenAI a refusé la requête.";
+      console.error("OpenAI API error:", upstream.status, apiMessage);
+      const status = upstream.status === 401 ? 503 : upstream.status === 429 ? 429 : upstream.status === 400 ? 400 : 502;
+      const userMessage = upstream.status === 401
+        ? "La clé OpenAI configurée dans Vercel est invalide. Vérifiez la variable OPENAI_API_KEY."
+        : upstream.status === 429
+          ? "Limite ou quota OpenAI atteint. Vérifiez le quota et la facturation du compte API."
+          : "Erreur OpenAI (" + upstream.status + ") : " + apiMessage;
+      return sendJson(res, status, { error: userMessage });
     }
 
-    const answer = (data.candidates || [])
-      .flatMap(candidate => candidate.content && candidate.content.parts ? candidate.content.parts : [])
-      .filter(part => typeof part.text === "string")
-      .map(part => part.text)
-      .join("\n")
-      .trim();
-
+    const answer = extractOutput(data);
     if (!answer) {
-      const reason = data.promptFeedback && data.promptFeedback.blockReason
-        ? "La demande a été bloquée : " + data.promptFeedback.blockReason
-        : "Gemini a répondu sans texte exploitable. Réessayez.";
-      console.error("Gemini response without text:", JSON.stringify(data).slice(0, 1200));
-      return sendJson(res, 502, { error: reason });
+      console.error("OpenAI response without text:", JSON.stringify(data).slice(0, 1200));
+      return sendJson(res, 502, { error: "OpenAI a répondu sans texte exploitable. Réessayez." });
     }
 
     return sendJson(res, 200, {
@@ -161,10 +177,10 @@ export default async function handler(req, res) {
       model
     });
   } catch (error) {
-    console.error("Copilote Gemini error:", error);
+    console.error("Copilote OpenAI error:", error);
     const message = error && error.name === "TimeoutError"
       ? "Le délai de réponse est dépassé. Réessayez avec une photo plus légère ou une consigne plus courte."
-      : "Erreur interne du serveur Copilote. Consultez les journaux Vercel pour le détail.";
-    return sendJson(res, 500, { error: message });
+      : "Impossible de joindre le service OpenAI. Vérifiez la connexion puis réessayez.";
+    return sendJson(res, 502, { error: message });
   }
 }
