@@ -2,16 +2,28 @@
 
 Projet pédagogique open source pour accompagner les élèves de Terminale S à Djibouti en Mathématiques, Physique, Chimie, SVT et Philosophie.
 
-## Préparation au Bac — V2.1
+## Préparation au Bac — V2.2
 
-Le tableau de bord comprend désormais un parcours **Préparation au Bac** :
+Le tableau de bord comprend un parcours **Préparation au Bac** :
 - /preparation-bac : diagnostic, priorités par matière, planning et suivi des progrès ;
 - /bac-blanc : simulation d'épreuve avec tentative avant correction ;
 - /revision et /revision-espacee : renforcement et mémorisation ;
 - /exo-type-bac : entraînement sur des exercices originaux ;
 - /fiche-revision, /flashcards et /quiz-cours : consolidation des connaissances.
 
-Le nouveau skill skills/35_bac_preparation_coach/SKILL.md orchestre les modules existants sans les dupliquer.
+Le skill `skills/35_bac_preparation_coach/SKILL.md` orchestre les modules existants sans les dupliquer.
+
+## Modèle de correction pédagogique structurée
+
+Le skill `skills/36_correction_pedagogique_structuree/SKILL.md` définit le modèle de référence pour /photo-corrige et /corrige-annale :
+- identification de la provenance et du statut du sujet/corrigé ;
+- traitement de toutes les questions visibles dans l'ordre, y compris tous les exercices dans une seule réponse lorsque l'élève le demande ;
+- méthode, données, formule/propriété, application, calculs détaillés, justification, conclusion encadrée et vérification ;
+- bilan final des chapitres, formules à mémoriser et erreurs fréquentes ;
+- interdiction d'inventer une donnée illisible, un barème ou une réponse ;
+- distinction obligatoire entre corrigé officiel vérifié et « correction proposée par le Copilote — non officielle ».
+
+Le même modèle est injecté dans le prompt système de `api/tutor.js`. Il constitue la référence pédagogique des prochaines corrections, toutes matières confondues, avec adaptation aux méthodes propres à chaque discipline.
 
 ## Annales et corrigés SVT — Djibouti
 
@@ -31,7 +43,7 @@ La rubrique « Mathématiques — Baccalauréat 2025 » de l'application donne a
 
 ## Skills et commandes
 
-Le dossier skills contient maintenant 35 modules déclarés dans manifest.yaml.
+Le dossier skills contient maintenant 36 modules déclarés dans `manifest.yaml`.
 
 Commandes principales : /preparation-bac · /annales-svt · /bac-blanc · /revision · /revision-espacee · /exo-type-bac · /photo-corrige · /fiche-revision · /quiz-cours · /compare-programme
 
