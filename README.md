@@ -74,6 +74,6 @@ Ne jamais prétendre qu'un contenu est CRIPEN officiel s'il ne vient pas d'une s
 
 La clé API reste exclusivement côté serveur. Ne jamais placer GEMINI_API_KEY dans le navigateur, GitHub Actions publiques ou l'APK.
 
-Le chatbot utilise l'API Google Gemini generateContent via /api/tutor, avec historique multi-tours envoyé depuis le navigateur, lecture de photos et de sujets PDF. Le modèle par défaut est gemini-2.5-flash-lite ; il peut être remplacé avec GEMINI_MODEL. La clé GEMINI_API_KEY doit être configurée côté serveur dans Vercel.
+Le chatbot utilise l'API Google Gemini generateContent via /api/tutor, avec historique multi-tours envoyé depuis le navigateur, lecture de photos et de sujets PDF. Le modèle par défaut est gemini-3.1-flash-lite ; il peut être remplacé avec GEMINI_MODEL. La clé GEMINI_API_KEY doit être configurée côté serveur dans Vercel.
 
 Après ajout ou modification des variables d'environnement, redéployer le backend. Pour obtenir une clé, utiliser https://aistudio.google.com/apikey et l'ajouter dans Vercel > Settings > Environment Variables (Production).
