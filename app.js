@@ -182,7 +182,7 @@ sendBtn.addEventListener("click",async()=>{
 
   sendBtn.disabled=true;
   sendBtn.textContent="Envoi…";
-  statusText.textContent="OpenAI réfléchit…";
+  statusText.textContent="Gemini réfléchit…";
   setResponse("Copilote Bac","Analyse en cours…","");
 
   try{
@@ -202,7 +202,7 @@ sendBtn.addEventListener("click",async()=>{
 
     const data=await response.json().catch(()=>({}));
     if(!response.ok){
-      throw new Error(data.error || "Impossible de joindre l'API OpenAI.");
+      throw new Error(data.error || "Impossible de joindre l'API Gemini.");
     }
 
     conversationId=null;
@@ -213,7 +213,7 @@ sendBtn.addEventListener("click",async()=>{
     saveMessages();
     renderMessages();
 
-    setResponse("Réponse du Copilote",answer,`Modèle : ${data.model || "OpenAI"}`);
+    setResponse("Réponse du Copilote",answer,`Modèle : ${data.model || "Gemini"}`);
     statusText.textContent="Réponse reçue";
     promptInput.value="";
     selectedFile=null;
@@ -231,7 +231,7 @@ sendBtn.addEventListener("click",async()=>{
     localMessages.push({role:"assistant",text:`Erreur : ${msg}`});
     saveMessages();
     renderMessages();
-    setResponse("Connexion OpenAI",msg,"Vérifiez OPENAI_API_KEY et OPENAI_MODEL dans les variables Vercel.");
+    setResponse("Connexion Gemini",msg,"Vérifiez GEMINI_API_KEY et GEMINI_MODEL dans les variables Vercel.");
     statusText.textContent="Erreur";
   }finally{
     sendBtn.disabled=false;
