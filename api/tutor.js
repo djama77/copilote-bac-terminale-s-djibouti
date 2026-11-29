@@ -112,7 +112,7 @@ export default async function handler(req, res) {
 
     const contents = buildContents(body.history, message, subject);
     const current = contents[contents.length - 1];
-    if (imageData) current.parts.push({ inline_data: { mime_type: imageData.mimeType, data: imageData.data } });
+    if (imageData) current.parts.push({ inlineData: { mimeType: imageData.mimeType, data: imageData.data } });
     if (pdfData) current.parts.push({ inline_data: { mime_type: pdfData.mimeType, data: pdfData.data } });
 
     const model = process.env.GEMINI_MODEL || "gemini-2.5-flash-lite";
@@ -125,9 +125,9 @@ export default async function handler(req, res) {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
         contents,
-        generation_config: { temperature: 0.2, max_output_tokens: 8192 }
+        generationConfig: { temperature: 0.2, maxOutputTokens: 8192 }
       }),
       signal: AbortSignal.timeout(60000)
     });
