@@ -19,6 +19,12 @@ La rubrique « Sujets et corrigés de SVT » donne accès directement à la page
 
 **Important :** la page CRIPEN est une source institutionnelle. La page DJIBSVT est une ressource pédagogique SVT associée à l'Inspection/MENFOP. Les fichiers Google Drive sont hébergés par un tiers. Leur provenance doit être vérifiée sur chaque document ; ils ne sont pas automatiquement qualifiés de corrigés officiels CRIPEN. Les liens externes peuvent changer ou demander une connexion.
 
+## Exposé SVT — Lymphogranulomatose vénérienne (LGV)
+
+Un dossier dédié à l’exposé sur la LGV est disponible dans `content/svt/expose-lymphogranulomatose-venerienne.md`. Le tableau de bord présente désormais son introduction, sa problématique et son plan en quatre parties. Un raccourci permet de demander à l’assistant de développer l’exposé au niveau Terminale S.
+
+L’introduction présente la LGV comme une infection bactérienne causée par certaines souches de *Chlamydia trachomatis*. Les développements doivent s’appuyer sur des sources médicales fiables et récentes ; les contenus générés par l’IA ne sont pas présentés comme des sources médicales officielles.
+
 ## Annales et corrigés Mathématiques — Bac S 2025
 
 La rubrique « Mathématiques — Baccalauréat 2025 » de l'application donne accès aux sujets et corrigés du premier et du second tour publiés dans la rubrique Série S du CRIPEN. Les quatre PDF sont enregistrés dans le registre des sources avec leur tour et leur type (sujet / corrigé). Les deux sessions restent distinctes.
