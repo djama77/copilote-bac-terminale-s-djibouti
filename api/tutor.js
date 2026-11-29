@@ -115,7 +115,7 @@ export default async function handler(req, res) {
     if (imageData) current.parts.push({ inlineData: { mimeType: imageData.mimeType, data: imageData.data } });
     if (pdfData) current.parts.push({ inline_data: { mime_type: pdfData.mimeType, data: pdfData.data } });
 
-    const model = process.env.GEMINI_MODEL || "gemini-2.5-flash-lite";
+    const model = process.env.GEMINI_MODEL || "gemini-3.1-flash-lite";
     const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" +
       encodeURIComponent(model) + ":generateContent";
     const upstream = await fetch(endpoint, {
