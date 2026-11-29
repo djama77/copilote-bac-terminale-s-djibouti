@@ -94,7 +94,7 @@ export default async function handler(req, res) {
     const message = typeof body.message === "string" ? body.message.trim() : "";
     const subject = typeof body.subject === "string" ? body.subject.trim() : "";
     const imageData = body.imageDataUrl
-      ? parseDataUrl(body.imageDataUrl, ["image/jpeg", "image/png", "image/webp", "image/gif"])
+      ? parseDataUrl(body.imageDataUrl, ["image/jpeg", "image/png", "image/webp"])
       : null;
     const pdfData = body.pdfDataUrl
       ? parseDataUrl(body.pdfDataUrl, ["application/pdf"])
@@ -113,7 +113,7 @@ export default async function handler(req, res) {
     const contents = buildContents(body.history, message, subject);
     const current = contents[contents.length - 1];
     if (imageData) current.parts.push({ inlineData: { mimeType: imageData.mimeType, data: imageData.data } });
-    if (pdfData) current.parts.push({ inline_data: { mime_type: pdfData.mimeType, data: pdfData.data } });
+    if (pdfData) current.parts.push({ inlineData: { mime_type: pdfData.mimeType, data: pdfData.data } });
 
     const model = process.env.GEMINI_MODEL || "gemini-3.1-flash-lite";
     const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" +
