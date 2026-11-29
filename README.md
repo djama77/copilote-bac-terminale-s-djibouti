@@ -25,6 +25,17 @@ Le skill `skills/36_correction_pedagogique_structuree/SKILL.md` définit le mod�
 
 Le même modèle est injecté dans le prompt système de `api/tutor.js`. Il constitue la référence pédagogique des prochaines corrections, toutes matières confondues, avec adaptation aux méthodes propres à chaque discipline.
 
+### Modèle spécialisé SVT — Bac S Djibouti
+
+Le skill `skills/37_modele_correction_svt_cripen/SKILL.md` complète le modèle général pour toutes les corrections de SVT. Il formalise :
+- la restitution organisée des connaissances (introduction, mécanismes expliqués dans l'ordre, conclusion) ;
+- l'analyse de chaque document : présentation, observation, interprétation, connaissances, mise en relation et conclusion ;
+- la justification des QCM à partir des propositions réellement lisibles ;
+- les méthodes propres aux graphiques et paléoclimats, à la génétique, à la méiose, aux caryotypes et aux problèmes biologiques ;
+- la correction intégrale des sujets dans leur ordre, sans inventer de données ni de réponses.
+
+Le modèle s'inspire notamment de la structure du Bac S SVT 2025 (méiose, paléoclimats, syndrome de De La Chapelle), sans réutiliser de réponses sans vérification du sujet et des documents originaux.
+
 ## Annales et corrigés SVT — Djibouti
 
 La rubrique « Sujets et corrigés de SVT » donne accès directement à la page d'annales SVT de Djibouti, au portail Annales Bac Série S du CRIPEN et aux documents de correction SVT 2025 et 2023 référencés.
@@ -43,7 +54,7 @@ La rubrique « Mathématiques — Baccalauréat 2025 » de l'application donne a
 
 ## Skills et commandes
 
-Le dossier skills contient maintenant 36 modules déclarés dans `manifest.yaml`.
+Le dossier skills contient maintenant 37 modules déclarés dans `manifest.yaml`.
 
 Commandes principales : /preparation-bac · /annales-svt · /bac-blanc · /revision · /revision-espacee · /exo-type-bac · /photo-corrige · /fiche-revision · /quiz-cours · /compare-programme
 
