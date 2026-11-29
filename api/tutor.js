@@ -35,9 +35,9 @@ function sendJson(res, status, payload) {
 
 function parseDataUrl(value, allowedTypes) {
   if (typeof value !== "string") return null;
-  const match = value.match(/^data:([\\w.+-]+\\/[\\w.+-]+);base64,([A-Za-z0-9+/=\\r\\n]+)$/);
+  const match = value.match(/^data:([\w.+-]+\/[\w.+-]+);base64,([A-Za-z0-9+/=\r\n]+)$/);
   if (!match || !allowedTypes.includes(match[1])) return null;
-  return { mimeType: match[1], data: match[2].replace(/\\s/g, "") };
+  return { mimeType: match[1], data: match[2].replace(/\s/g, "") };
 }
 
 function normalizeHistory(history, message, subject) {
@@ -56,10 +56,10 @@ function normalizeHistory(history, message, subject) {
   if (input[0] && input[0].role === "assistant") input.shift();
   const latest = input[input.length - 1];
   if (!latest || latest.role !== "user" || !latest.content[0].text.includes(message)) {
-    const prompt = [subject ? "Matière choisie : " + subject : "", message].filter(Boolean).join("\\n\\n");
+    const prompt = [subject ? "Matière choisie : " + subject : "", message].filter(Boolean).join("\n\n");
     input.push({ role: "user", content: [{ type: "input_text", text: prompt }] });
   } else if (subject && !latest.content[0].text.startsWith("Matière choisie :")) {
-    latest.content[0].text = "Matière choisie : " + subject + "\\n\\n" + latest.content[0].text;
+    latest.content[0].text = "Matière choisie : " + subject + "\n\n" + latest.content[0].text;
   }
   return input;
 }
@@ -71,7 +71,7 @@ function extractOutput(data) {
     .flatMap(item => item.content || [])
     .filter(part => part.type === "output_text" && typeof part.text === "string")
     .map(part => part.text)
-    .join("\\n")
+    .join("\n")
     .trim();
 }
 
