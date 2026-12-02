@@ -6,5 +6,7 @@
   "/verifie": "Vérifier la réponse de l'élève et corriger uniquement les erreurs.",
   "/exo-similaire": "Créer un exercice de même compétence et difficulté proche.",
   "/erreurs": "Diagnostiquer les erreurs et proposer une remédiation ciblée.",
-  "/mode-bac": "Corriger avec rédaction et barème de type Bac."
+  "/mode-bac": "Corriger avec rédaction et barème de type Bac.",
+  "/analyse-texte": "Analyser fidèlement un texte fourni, relever et classer les champs lexicaux, expliquer les expressions et rédiger une conclusion.",
+  "/francais": "Accompagner l'élève en langue française : vocabulaire, compréhension, analyse et expression."
 }
