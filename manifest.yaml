@@ -1,5 +1,5 @@
 name: COPILOTE_BAC_TERMINALE_S_DJIBOUTI
-version: 2.3
+version: 2.4
 language: fr
 country: Djibouti
 level: Terminale S
@@ -42,6 +42,7 @@ skills:
   - skills/35_bac_preparation_coach/SKILL.md
   - skills/36_correction_pedagogique_structuree/SKILL.md
   - skills/37_modele_correction_svt_cripen/SKILL.md
+  - skills/38_francais_analyse_texte/SKILL.md
 source_registry: sources/registry.json
 teacher_commands: config/teacher_commands.json
 copilote_commands: config/copilote_commands.json
