@@ -58,7 +58,7 @@ La rubrique « Mathématiques — Baccalauréat 2025 » de l'application donne a
 
 ## Skills et commandes
 
-Le dossier skills contient maintenant 37 modules déclarés dans `manifest.yaml`.
+Le dossier skills contient maintenant 38 modules déclarés dans `manifest.yaml`.
 
 Commandes principales : /preparation-bac · /annales-svt · /bac-blanc · /revision · /revision-espacee · /exo-type-bac · /photo-corrige · /fiche-revision · /quiz-cours · /compare-programme
 
