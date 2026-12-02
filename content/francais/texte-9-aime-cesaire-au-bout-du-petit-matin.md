@@ -1,93 +1,81 @@
 # Français — Analyse du texte 9 d’Aimé Césaire
 
-> **Statut pédagogique :** fiche de travail construite à partir des photographies du manuel et du cahier fournies par l’élève. Ce n’est pas un corrigé officiel CRIPEN et le classement proposé reste une interprétation argumentée du texte.
+> **Statut pédagogique :** fiche de travail établie à partir des photographies du manuel fournies par l’élève. Ce n’est pas un corrigé officiel CRIPEN.
 
-## 1. Identification du texte
+## 1. Identification
 
 - **Auteur :** Aimé Césaire.
-- **Titre de l’extrait :** « Au bout du petit matin… »
+- **Extrait :** « Au bout du petit matin… »
 - **Œuvre :** *Cahier d’un retour au pays natal*.
 - **Date indiquée dans le manuel :** 1947.
-- **Objet de l’activité :** étudier le champ lexical de la violence.
+- **Notion :** le champ lexical de la violence.
 
-Le poème évoque les Antilles et dénonce, par des images fortes, la dégradation, la souffrance et les séquelles de la domination coloniale.
-
-## 2. Consigne du cahier
+## 2. Consigne
 
 **Relevez dans le texte les mots et expressions qui appartiennent au champ lexical de la violence et classez-les dans un tableau.**
 
-Le cahier distingue deux catégories :
-1. Violence physique et blessures.
-2. Guerre, mort et souffrances.
+Respecter les deux intitulés du cahier :
+1. **Violence physique et blessures**
+2. **Guerre**
 
-## 3. Relevé et classement
+## 3. Relevé dans le texte
 
-| Violence physique et blessures | Guerre, mort et souffrances |
+| Violence physique et blessures | Guerre |
 |---|---|
-| « gueule de flic » | « désastre » |
-| « gueule de vache » | « les Antilles qui ont faim » |
-| « punaisé de l’ordre » | « échouées dans la boue » |
-| « grêlées de petite vérole » | « sinistrement échouées » |
-| « dynamitées d’alcool » | « les martyrs » |
-| « la blessure des eaux » | « une vieille misère » |
-| « fleurs de sang » | « angoisses désaffectées » |
-| « crevant de pustules » | « l’affreuse inanité » |
-| « les volcans éclateront » | « l’eau nue emportera » |
+| « grêlées de petite vérole » | « gueule de flic » |
+| « la blessure des eaux » | « les larbins de l’ordre » |
+| « les fleurs de sang » | « dynamitées d’alcool » |
+| « crevant de pustules tièdes » | « les martyrs » |
 
-**Précision :** les expressions sont reprises du texte photographié. Le classement n’est pas une liste de mots explicitement intitulés « guerre » dans le poème : il s’agit de ranger les images selon leur sens. Certaines expressions peuvent donc être discutées et justifiées dans les deux catégories. Le mot « guerre » n’est pas présenté ici comme une citation du passage.
+**Autres images violentes présentes dans le passage :** « la force putréfiante » et « les volcans éclateront ». Elles évoquent respectivement une force destructrice et une explosion. On peut les commenter dans l’analyse, mais il faut éviter de les présenter comme des termes désignant explicitement une guerre.
 
-## 4. Comprendre quelques expressions
+**Attention à la fidélité au texte :**
+- Le passage dit « punaises de moignon »? Non : la photographie montre « punaise de moignon » au singulier dans l’expression « Va-t’en mauvais gris-gris, punaise de moignon ». Ne pas transformer cette expression en « punaisé de l’ordre ».
+- Le texte dit « crevant de pustules tièdes ».
+- « Guerre » est l’intitulé de la colonne du cahier ; ce mot n’est pas une citation du passage.
+- Les expressions sont classées selon leur sens. Certaines peuvent être discutées ; il faut expliquer le lien avec la violence plutôt que forcer le classement.
 
-- **« grêlées de petite vérole » :** image de corps ou d’un territoire marqué de nombreuses atteintes, comme par des blessures.
-- **« dynamitées d’alcool » :** image d’une destruction brutale et profonde.
-- **« la blessure des eaux » :** image poétique qui associe l’eau à une plaie.
-- **« les martyrs » :** personnes qui endurent de grandes souffrances.
-- **« les fleurs de sang » :** image qui associe la beauté d’une fleur à la violence du sang.
-- **« une vieille misère » :** souffrance durable et ancienne.
-- **« crevant de pustules » :** image choquante qui évoque une dégradation physique.
-- **« les volcans éclateront » :** image d’une explosion et d’un bouleversement violent.
+## 4. Explication de quelques expressions
+
+- **« grêlées de petite vérole » :** image de marques nombreuses sur la peau, qui évoque une atteinte physique.
+- **« la blessure des eaux » :** métaphore qui associe l’eau à une plaie.
+- **« les fleurs de sang » :** image qui associe la fleur au sang et suggère la violence.
+- **« crevant de pustules tièdes » :** image corporelle très forte qui évoque une dégradation physique.
+- **« dynamitées d’alcool » :** image de destruction brutale.
+- **« les martyrs » :** personnes qui subissent de grandes souffrances ; le mot peut évoquer les victimes d’une violence collective.
+- **« les volcans éclateront » :** image d’explosion et de bouleversement violent.
 
 ## 5. Réponse rédigée possible
 
-Dans cet extrait, Aimé Césaire emploie un champ lexical de la violence à travers des mots et expressions comme « dynamitées », « blessure », « fleurs de sang », « martyrs », « misère » et « pustules ». Ces images évoquent les blessures, la destruction, la mort et les souffrances. Elles donnent au lecteur une représentation douloureuse de la situation des Antilles.
+Dans cet extrait, Aimé Césaire utilise plusieurs mots et expressions qui appartiennent au champ lexical de la violence. Les expressions « grêlées de petite vérole », « la blessure des eaux », « les fleurs de sang » et « crevant de pustules tièdes » évoquent les blessures et les atteintes physiques. D’autres expressions, comme « dynamitées d’alcool » et « les martyrs », font penser à la destruction et aux victimes de la violence. Ces images fortes traduisent la souffrance et la dégradation dénoncées par le poète.
 
 ## 6. Conclusion
 
-Le champ lexical de la violence permet à Aimé Césaire de dénoncer la souffrance et la dégradation des Antilles. À travers des images fortes et parfois choquantes, le poète exprime les conséquences humaines et sociales de la colonisation.
+À travers des images violentes et parfois choquantes, Aimé Césaire met en évidence la souffrance et la dégradation des Antilles. Le champ lexical de la violence renforce la dénonciation portée par le poète.
 
 ## 7. Entraînement
 
-### Questions
-
-1. Quel est l’auteur de l’extrait ?
+1. Qui est l’auteur de cet extrait ?
 2. De quelle œuvre est-il tiré ?
-3. Recopiez deux expressions qui évoquent les blessures.
-4. Recopiez deux expressions qui évoquent la souffrance ou la mort.
-5. Expliquez avec vos propres mots l’expression « fleurs de sang ».
+3. Relevez deux expressions qui évoquent les blessures.
+4. Relevez une expression qui évoque la destruction.
+5. Expliquez l’image « les fleurs de sang ».
 6. Quel effet le champ lexical de la violence produit-il sur le lecteur ?
 
 ### Corrigé indicatif
 
 1. Aimé Césaire.
-2. *Cahier d’un retour au pays natal* (1947, selon la référence du manuel).
-3. Par exemple : « la blessure des eaux » et « grêlées de petite vérole ».
-4. Par exemple : « les martyrs » et « une vieille misère ».
-5. Cette expression associe l’image d’une fleur au sang ; elle suggère la souffrance et la violence.
-6. Il crée une impression de douleur et de destruction et aide le lecteur à comprendre la dénonciation portée par le poète.
+2. *Cahier d’un retour au pays natal*.
+3. « grêlées de petite vérole » et « la blessure des eaux ».
+4. « dynamitées d’alcool ».
+5. Cette expression associe la fleur au sang et suggère une réalité marquée par la violence.
+6. Il crée une impression de douleur et de destruction et renforce la dénonciation du poète.
 
-## 8. Quiz de mémorisation
+## 8. Méthode à retenir
 
-- **Q :** Qui a écrit ce texte ? **R :** Aimé Césaire.
-- **Q :** Quel est le titre de l’œuvre ? **R :** *Cahier d’un retour au pays natal*.
-- **Q :** Quelle est la notion étudiée ? **R :** Le champ lexical de la violence.
-- **Q :** Donnez une expression évoquant une blessure. **R :** « la blessure des eaux ».
-- **Q :** Donnez une expression évoquant la souffrance. **R :** « une vieille misère ».
-
-## 9. Méthode à retenir
-
-Pour relever un champ lexical :
 1. Lire le passage en entier.
-2. Repérer les mots et expressions qui évoquent la même idée.
-3. Recopier les expressions fidèlement, sans inventer de mots.
-4. Les classer selon le sens demandé.
-5. Justifier le classement à l’aide du contexte.
+2. Repérer uniquement les mots et expressions réellement présents dans le texte.
+3. Les recopier sans les modifier.
+4. Les classer sous les intitulés exacts du cahier : **« Violence physique et blessures »** et **« Guerre »**.
+5. Justifier chaque classement par le sens de l’expression dans son contexte.
+6. Signaler les cas discutables au lieu d’inventer ou de forcer une réponse.
