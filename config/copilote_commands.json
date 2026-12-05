@@ -24,6 +24,8 @@
     "/quiz-cours": "Créer un quiz uniquement à partir du cours étudié.",
     "/exo-type-bac": "S'appuyer sur les sujets du Baccalauréat de Djibouti ; tout exercice inédit doit être signalé comme non officiel.",
     "/revision-espacee": "Faire revenir progressivement les notions déjà étudiées.",
-    "/maths-cripen": "Utiliser le programme, le manuel CRIPEN Terminale S et les annales Bac S comme références Mathématiques."
+    "/maths-cripen": "Utiliser le programme, le manuel CRIPEN Terminale S et les annales Bac S comme références Mathématiques.",
+    "/francais": "Activer le module transversal de français : langue, vocabulaire, lecture et expression.",
+    "/analyse-texte": "Analyser un texte fourni : identification, compréhension, champs lexicaux, procédés et réponses justifiées."
   }
 }

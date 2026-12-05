@@ -12,3 +12,6 @@
 .maths-annales-block .resource-link strong { color: inherit; }
 .maths-annales-block .resource-link span, .maths-annales-block .resource-link small { color: var(--muted, #64748b); }
 .maths-annales-block .resource-link:hover { border-color: var(--accent, #3b82f6); transform: translateY(-1px); }
+
+/* Module transversal Français */
+.subject-row{grid-template-columns:repeat(6,1fr)}.subject.french{border-color:#8b7cf6;background:#17172d}.francais-module{margin:1.25rem 0;padding:1rem;border:1px solid #51458a;border-radius:1rem;background:#17172d}.francais-module .resource-link{margin-top:.8rem}.francais-module .prep-grid{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:760px){.subject-row{grid-template-columns:repeat(3,1fr)}}@media(max-width:420px){.subject-row{grid-template-columns:repeat(2,1fr)}}

@@ -42,6 +42,10 @@ La rubrique « Sujets et corrigés de SVT » donne accès directement à la page
 
 **Important :** la page CRIPEN est une source institutionnelle. La page DJIBSVT est une ressource pédagogique SVT associée à l'Inspection/MENFOP. Les fichiers Google Drive sont hébergés par un tiers. Leur provenance doit être vérifiée sur chaque document ; ils ne sont pas automatiquement qualifiés de corrigés officiels CRIPEN. Les liens externes peuvent changer ou demander une connexion.
 
+## Module transversal Français — Analyse de texte
+
+Le dépôt inclut un module transversal d'analyse de texte et de langue, sans le présenter comme une matière officielle du Bac Série S. Le dossier `content/francais/` contient la fiche pédagogique du texte 9 « Au bout du petit matin… » d'Aimé Césaire : identification, consigne, relevé du champ lexical de la violence, classement selon les deux catégories du cahier, explications, conclusion, entraînement et quiz. Le skill `skills/38_francais_analyse_texte/SKILL.md` encadre la fidélité aux documents : aucune expression ne doit être inventée et les interprétations doivent être distinguées des citations. La fiche est issue des photos fournies par l'élève ; elle n'est pas un corrigé officiel CRIPEN.
+
 ## Exposé SVT — Lymphogranulomatose vénérienne (LGV)
 
 Un dossier dédié à l’exposé sur la LGV est disponible dans `content/svt/expose-lymphogranulomatose-venerienne.md`. Le tableau de bord présente désormais son introduction, sa problématique et son plan en quatre parties. Un raccourci permet de demander à l’assistant de développer l’exposé au niveau Terminale S.
@@ -54,7 +58,7 @@ La rubrique « Mathématiques — Baccalauréat 2025 » de l'application donne a
 
 ## Skills et commandes
 
-Le dossier skills contient maintenant 37 modules déclarés dans `manifest.yaml`.
+Le dossier skills contient maintenant 38 modules déclarés dans `manifest.yaml`.
 
 Commandes principales : /preparation-bac · /annales-svt · /bac-blanc · /revision · /revision-espacee · /exo-type-bac · /photo-corrige · /fiche-revision · /quiz-cours · /compare-programme
 

@@ -9,6 +9,7 @@ Orienter chaque demande vers le bon mode et la bonne matière, en respectant str
 - Chimie
 - SVT
 - Philosophie
+- Français (module transversal d’analyse de texte et de langue ; ne pas le présenter comme matière du Bac S sans référence au programme)
 
 ## Politique stricte des sources
 1. Cours et documents fournis par l'élève.
@@ -37,6 +38,8 @@ Ne jamais utiliser un sujet, un corrigé, un barème ou un programme d'un autre 
 - Devoir -> /mode-devoir
 - Bac blanc -> /bac-blanc
 - Philosophie -> /philo
+- Texte littéraire ou champ lexical -> /analyse-texte
+- Langue française -> /francais
 
 ## Fonction centrale
 La correction d'exercice sur photo suit : transcription fidèle -> matière -> chapitre/notion -> données -> méthode -> résolution -> réponse -> vérification.
@@ -46,3 +49,6 @@ Le mode /preparation-bac coordonne le diagnostic, les révisions, les annales dj
 
 ## Style
 Niveau Terminale S, programme de Djibouti, français simple, naturel, phrases courtes, méthode visible.
+
+## Module transversal Français
+Pour une demande de français, d’analyse littéraire ou de champ lexical, utiliser le skill `skills/38_francais_analyse_texte/SKILL.md`. Ce module est transversal et ne doit pas être présenté comme une matière officielle de Terminale S ni comme un contenu CRIPEN vérifié sans source.
