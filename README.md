@@ -44,9 +44,9 @@ La rubrique « Sujets et corrigés de SVT » donne accès directement à la page
 
 ## Exposé SVT — Lymphogranulomatose vénérienne (LGV)
 
-Un dossier dédié à l’exposé sur la LGV est disponible dans `content/svt/expose-lymphogranulomatose-venerienne.md`. Le tableau de bord présente désormais son introduction, sa problématique et son plan en quatre parties. Un raccourci permet de demander à l’assistant de développer l’exposé au niveau Terminale S.
+Un dossier complet consacré à l’exposé sur la LGV est disponible dans `content/svt/expose-lymphogranulomatose-venerienne.md`. Il comprend l’introduction générale, la problématique, les quatre parties développées et leurs sous-parties, la conclusion, une bibliographie institutionnelle, une fiche de révision et des questions de compréhension. Le contenu est adapté au niveau Terminale S et s’appuie notamment sur l’OMS, le CDC et l’ECDC.
 
-L’introduction présente la LGV comme une infection bactérienne causée par certaines souches de *Chlamydia trachomatis*. Les développements doivent s’appuyer sur des sources médicales fiables et récentes ; les contenus générés par l’IA ne sont pas présentés comme des sources médicales officielles.
+Le document présente la LGV comme une infection bactérienne causée par les sérovars L1, L2 et L3 de *Chlamydia trachomatis*. Les données épidémiologiques sont contextualisées et ne sont pas extrapolées à Djibouti en l’absence de données locales vérifiées. Les contenus pédagogiques ne remplacent pas un avis médical et les traitements ne doivent pas être entrepris sans professionnel de santé.
 
 ## Annales et corrigés Mathématiques — Bac S 2025
 
