@@ -72,7 +72,7 @@ Ne jamais prétendre qu'un contenu est CRIPEN officiel s'il ne vient pas d'une s
 - manifest.webmanifest et sw.js : base PWA installable ;
 - api/tutor.js : intégration xAI Grok API côté serveur.
 
-La clé API reste exclusivement côté serveur. Ne jamais placer GEMINI_API_KEY dans le navigateur, GitHub Actions publiques ou l'APK.
+La clé API reste exclusivement côté serveur. Ne jamais placer XAI_API_KEY dans le navigateur, GitHub Actions publiques ou l'APK.
 
 Le chatbot utilise l'API xAI Grok via /api/tutor, avec historique multi-tours envoyé depuis le navigateur. Le modèle par défaut est grok-4.7 ; il peut être remplacé avec GROK_MODEL. La clé XAI_API_KEY doit être configurée exclusivement côté serveur dans Vercel.
 
