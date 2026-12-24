@@ -33,43 +33,26 @@ function sendJson(res, status, payload) {
   res.end(JSON.stringify(payload));
 }
 
-function parseDataUrl(value, allowedTypes) {
-  if (typeof value !== "string") return null;
-  const match = value.match(/^data:([\w.+-]+\/[\w.+-]+);base64,([A-Za-z0-9+/=\r\n]+)$/);
-  if (!match || !allowedTypes.includes(match[1])) return null;
-  return { mimeType: match[1], data: match[2].replace(/\s/g, "") };
-}
 
-function buildContents(history, message, subject) {
+function buildMessages(history, message, subject) {
   const turns = Array.isArray(history) ? history.slice(-12) : [];
-  const contents = [];
+  const messages = [{ role: "system", content: SYSTEM_PROMPT }];
   for (const turn of turns) {
     if (!turn || !["user", "assistant"].includes(turn.role) || typeof turn.text !== "string") continue;
     const text = turn.text.trim().slice(0, 12000);
-    if (!text) continue;
-    contents.push({
-      role: turn.role === "assistant" ? "model" : "user",
-      parts: [{ text }]
-    });
+    if (text) messages.push({ role: turn.role, content: text });
   }
-
-  if (contents[0] && contents[0].role === "model") contents.shift();
-  const latest = contents[contents.length - 1];
-  if (!latest || latest.role !== "user" || !latest.parts[0].text.includes(message)) {
+  if (messages.length > 1 && messages[messages.length - 1].role === "assistant") {
+    // L'historique se termine par une réponse : le message courant sera ajouté ci-dessous.
+  }
+  const last = messages[messages.length - 1];
+  if (last.role !== "user" || !last.content.includes(message)) {
     const prompt = [subject ? "Matière choisie : " + subject : "", message].filter(Boolean).join("\n\n");
-    contents.push({ role: "user", parts: [{ text: prompt }] });
-  } else if (subject && !latest.parts[0].text.startsWith("Matière choisie :")) {
-    latest.parts[0].text = "Matière choisie : " + subject + "\n\n" + latest.parts[0].text;
+    messages.push({ role: "user", content: prompt });
+  } else if (subject && !last.content.startsWith("Matière choisie :")) {
+    last.content = "Matière choisie : " + subject + "\n\n" + last.content;
   }
-  return contents;
-}
-
-function extractAnswer(data) {
-  const candidate = data && data.candidates && data.candidates[0];
-  const parts = candidate && candidate.content && Array.isArray(candidate.content.parts)
-    ? candidate.content.parts
-    : [];
-  return parts.filter(part => typeof part.text === "string").map(part => part.text).join("\n").trim();
+  return messages;
 }
 
 export default async function handler(req, res) {
@@ -82,10 +65,10 @@ export default async function handler(req, res) {
     return sendJson(res, 405, { error: "Méthode non autorisée. Utilisez POST." });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey || !apiKey.trim()) {
     return sendJson(res, 503, {
-      error: "Configuration IA incomplète : GEMINI_API_KEY est absente ou vide dans Vercel. Ajoutez une clé Gemini dans les variables Production, puis redéployez."
+      error: "Configuration IA incomplète : ajoutez gratuitement une clé GROQ_API_KEY dans les variables d'environnement Vercel, puis redéployez."
     });
   }
 
@@ -93,41 +76,29 @@ export default async function handler(req, res) {
     const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
     const message = typeof body.message === "string" ? body.message.trim() : "";
     const subject = typeof body.subject === "string" ? body.subject.trim() : "";
-    const imageData = body.imageDataUrl
-      ? parseDataUrl(body.imageDataUrl, ["image/jpeg", "image/png", "image/webp"])
-      : null;
-    const pdfData = body.pdfDataUrl
-      ? parseDataUrl(body.pdfDataUrl, ["application/pdf"])
-      : null;
 
     if (!message && !body.imageDataUrl && !body.pdfDataUrl) {
       return sendJson(res, 400, { error: "Ajoutez une consigne, une photo ou un sujet PDF." });
     }
-    if (body.imageDataUrl && !imageData) {
-      return sendJson(res, 400, { error: "Format de photo non accepté. Utilisez JPG, PNG ou WEBP." });
-    }
-    if (body.pdfDataUrl && !pdfData) {
-      return sendJson(res, 400, { error: "Le fichier joint doit être un PDF valide." });
+    if (body.imageDataUrl || body.pdfDataUrl) {
+      return sendJson(res, 400, {
+        error: "Cette version gratuite avec Groq traite les questions écrites. L'analyse des photos et des PDF nécessite un modèle multimodal compatible qui n'est pas activé dans cette version."
+      });
     }
 
-    const contents = buildContents(body.history, message, subject);
-    const current = contents[contents.length - 1];
-    if (imageData) current.parts.push({ inlineData: { mimeType: imageData.mimeType, data: imageData.data } });
-    if (pdfData) current.parts.push({ inlineData: { mimeType: pdfData.mimeType, data: pdfData.data } });
-
-    const model = process.env.GEMINI_MODEL || "gemini-3.1-flash-lite";
-    const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" +
-      encodeURIComponent(model) + ":generateContent";
-    const upstream = await fetch(endpoint, {
+    const messages = buildMessages(body.history, message, subject);
+    const model = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
+    const upstream = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: {
-        "x-goog-api-key": apiKey.trim(),
+        "Authorization": "Bearer " + apiKey.trim(),
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents,
-        generationConfig: { temperature: 0.2, maxOutputTokens: 8192 }
+        model,
+        messages,
+        temperature: 0.2,
+        max_tokens: 8192
       }),
       signal: AbortSignal.timeout(60000)
     });
@@ -136,37 +107,35 @@ export default async function handler(req, res) {
     if (!upstream.ok) {
       const apiMessage = data && data.error && data.error.message
         ? data.error.message
-        : "Le service Gemini a refusé la requête.";
-      console.error("Gemini API error:", upstream.status, apiMessage);
+        : "Le service Groq a refusé la requête.";
+      console.error("Groq API error:", upstream.status, apiMessage);
       const status = upstream.status === 401 || upstream.status === 403 ? 503 :
         upstream.status === 429 ? 429 : upstream.status === 400 ? 400 : 502;
       const userMessage = upstream.status === 401 || upstream.status === 403
-        ? "La clé Gemini configurée dans Vercel est invalide ou non autorisée. Vérifiez GEMINI_API_KEY."
+        ? "La clé Groq configurée dans Vercel est invalide. Vérifiez GROQ_API_KEY."
         : upstream.status === 429
-          ? "Quota Gemini atteint ou limite de requêtes dépassée. Réessayez plus tard ou vérifiez les quotas Google AI Studio."
+          ? "La limite gratuite Groq est atteinte. Réessayez après le renouvellement du quota."
           : upstream.status === 400
-            ? "Gemini n'a pas accepté le contenu envoyé. Vérifiez le format ou la taille de la photo/PDF."
-            : "Erreur Gemini (" + upstream.status + ") : " + apiMessage;
+            ? "Groq n'a pas accepté la demande. Réduisez la longueur du message ou vérifiez le modèle configuré."
+            : "Erreur du service Groq (" + upstream.status + ") : " + apiMessage;
       return sendJson(res, status, { error: userMessage });
     }
 
-    const answer = extractAnswer(data);
+    const answer = data && data.choices && data.choices[0] &&
+      data.choices[0].message && typeof data.choices[0].message.content === "string"
+      ? data.choices[0].message.content.trim()
+      : "";
     if (!answer) {
-      const reason = data && data.candidates && data.candidates[0] && data.candidates[0].finishReason;
-      console.error("Gemini response without text:", JSON.stringify(data).slice(0, 1200));
-      return sendJson(res, 502, {
-        error: reason === "SAFETY"
-          ? "Gemini n'a pas pu répondre à cette demande. Reformule la consigne."
-          : "Gemini a répondu sans texte exploitable. Réessaie avec une consigne plus précise."
-      });
+      console.error("Groq response without text:", JSON.stringify(data).slice(0, 1200));
+      return sendJson(res, 502, { error: "Groq a répondu sans texte exploitable. Réessaie avec une consigne plus précise." });
     }
 
     return sendJson(res, 200, { answer, conversationId: null, model });
   } catch (error) {
-    console.error("Copilote Gemini error:", error);
+    console.error("Copilote Groq error:", error);
     const message = error && error.name === "TimeoutError"
-      ? "Le délai de réponse est dépassé. Réessaie avec une photo plus légère ou une consigne plus courte."
-      : "Impossible de joindre le service Gemini. Vérifie la connexion puis réessaie.";
+      ? "Le délai de réponse est dépassé. Réessaie avec une consigne plus courte."
+      : "Impossible de joindre le service Groq. Vérifie la connexion puis réessaie.";
     return sendJson(res, 502, { error: message });
   }
 }
