@@ -34,24 +34,26 @@ function sendJson(res, status, payload) {
 }
 
 
-function buildMessages(history, message, subject) {
-  const turns = Array.isArray(history) ? history.slice(-12) : [];
+function buildMessages(history, message, subject, imageDataUrl) {
+  const turns = Array.isArray(history) ? history.slice(-8) : [];
+  if (turns.length) {
+    const last = turns[turns.length - 1];
+    if (last && last.role === "user" && typeof last.text === "string" && last.text.trim() === message) turns.pop();
+  }
   const messages = [{ role: "system", content: SYSTEM_PROMPT }];
+  let usedChars = 0;
   for (const turn of turns) {
     if (!turn || !["user", "assistant"].includes(turn.role) || typeof turn.text !== "string") continue;
-    const text = turn.text.trim().slice(0, 12000);
-    if (text) messages.push({ role: turn.role, content: text });
+    const text = turn.text.trim().slice(0, 2500);
+    if (!text || usedChars + text.length > 12000) continue;
+    messages.push({ role: turn.role, content: text });
+    usedChars += text.length;
   }
-  if (messages.length > 1 && messages[messages.length - 1].role === "assistant") {
-    // L'historique se termine par une réponse : le message courant sera ajouté ci-dessous.
-  }
-  const last = messages[messages.length - 1];
-  if (last.role !== "user" || !last.content.includes(message)) {
-    const prompt = [subject ? "Matière choisie : " + subject : "", message].filter(Boolean).join("\n\n");
-    messages.push({ role: "user", content: prompt });
-  } else if (subject && !last.content.startsWith("Matière choisie :")) {
-    last.content = "Matière choisie : " + subject + "\n\n" + last.content;
-  }
+  const prompt = [subject ? "Matière choisie : " + subject : "", message].filter(Boolean).join("\n\n");
+  const content = imageDataUrl
+    ? [{ type: "text", text: prompt || "Décris cette image pour un élève de Terminale S." }, { type: "image_url", image_url: { url: imageDataUrl, detail: "high" } }]
+    : prompt;
+  messages.push({ role: "user", content });
   return messages;
 }
 
@@ -74,19 +76,22 @@ export default async function handler(req, res) {
 
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
-    const message = typeof body.message === "string" ? body.message.trim() : "";
+    let message = typeof body.message === "string" ? body.message.trim() : "";
+    const pdfText = typeof body.pdfText === "string" ? body.pdfText.trim() : "";
+    if (pdfText) {
+      if (pdfText.length > 20000) return sendJson(res, 400, { error: "Le texte extrait du PDF est trop long. Envoyez un document plus court." });
+      message = [message, "Texte extrait du PDF :\n" + pdfText].filter(Boolean).join("\n\n");
+    }
     const subject = typeof body.subject === "string" ? body.subject.trim() : "";
 
     if (!message && !body.imageDataUrl && !body.pdfDataUrl) {
       return sendJson(res, 400, { error: "Ajoutez une consigne, une photo ou un sujet PDF." });
     }
-    if (body.imageDataUrl || body.pdfDataUrl) {
-      return sendJson(res, 400, {
-        error: "Cette version avec Grok traite les questions écrites. L'analyse des photos et des PDF nécessite un modèle multimodal compatible qui n'est pas activé dans cette version."
-      });
+    const imageDataUrl = typeof body.imageDataUrl === "string" ? body.imageDataUrl : "";
+    if (imageDataUrl && (!imageDataUrl.startsWith("data:image/") || imageDataUrl.length > 5500000)) {
+      return sendJson(res, 400, { error: "La photo est invalide ou trop volumineuse. Choisissez une image plus légère." });
     }
-
-    const messages = buildMessages(body.history, message, subject);
+    const messages = buildMessages(body.history, message, subject, imageDataUrl);
     const model = process.env.GROK_MODEL || "grok-4.7";
     const upstream = await fetch("https://api.x.ai/v1/chat/completions", {
       method: "POST",
@@ -98,7 +103,7 @@ export default async function handler(req, res) {
         model,
         messages,
         temperature: 0.2,
-        max_tokens: 8192
+        max_completion_tokens: 4096
       }),
       signal: AbortSignal.timeout(60000)
     });
@@ -116,7 +121,7 @@ export default async function handler(req, res) {
         : upstream.status === 429
           ? "Le quota ou le crédit API Grok est insuffisant. Vérifiez la facturation xAI."
           : upstream.status === 400
-            ? "Grok n'a pas accepté la demande. Réduisez la longueur du message ou vérifiez le modèle configuré."
+            ? "Grok a refusé cette demande. Raccourcissez le message ou réessayez sans l’historique précédent."
             : "Erreur du service Grok (" + upstream.status + ") : " + apiMessage;
       return sendJson(res, status, { error: userMessage });
     }

@@ -116,6 +116,8 @@ function handlePhotoSelection(e){
   preview.style.display="";
   const url=URL.createObjectURL(selectedFile);
   preview.src=url;
+  preview.onerror=()=>{preview.style.display="none";statusText.textContent="Aperçu indisponible, mais la photo peut être envoyée.";};
+  preview.onload=()=>{preview.style.display="";};
   attachmentPreview.hidden=false;
   if(!promptInput.value.trim()) promptInput.value="/photo-corrige — ";
   statusText.textContent="Photo prête";
@@ -135,6 +137,23 @@ removeImage.addEventListener("click",()=>{
   if(pdfPreviewName)pdfPreviewName.textContent="";
   attachmentPreview.hidden=true;
 });
+
+async function extractPdfText(file){
+  if(!window.pdfjsLib) throw new Error("Le lecteur PDF n’est pas chargé. Rechargez la page avec une connexion Internet.");
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  const pdf=await window.pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+  if(pdf.numPages>20) throw new Error("Le PDF contient plus de 20 pages. Envoyez-le en plusieurs parties.");
+  const pages=[];
+  for(let n=1;n<=pdf.numPages;n++){
+    const page=await pdf.getPage(n);
+    const content=await page.getTextContent();
+    const line=content.items.map(item=>item.str||"").join(" ").trim();
+    if(line) pages.push("Page "+n+" : "+line);
+  }
+  const text=pages.join("\n\n").slice(0,20000);
+  if(!text.trim()) throw new Error("Ce PDF semble être un scan sans texte sélectionnable. Envoyez des photos nettes de ses pages.");
+  return text;
+}
 
 async function fileToDataUrl(file){
   if(file.type.startsWith("image/") && "createImageBitmap" in window){
@@ -182,19 +201,19 @@ sendBtn.addEventListener("click",async()=>{
 
   sendBtn.disabled=true;
   sendBtn.textContent="Envoi…";
-  statusText.textContent="Gemini réfléchit…";
+  statusText.textContent="Grok prépare la réponse…";
   setResponse("Copilote Bac","Analyse en cours…","");
 
   try{
     const imageDataUrl=selectedFile ? await fileToDataUrl(selectedFile) : null;
-    const pdfDataUrl=selectedPdf ? await fileToDataUrl(selectedPdf) : null;
+    const pdfText=selectedPdf ? await extractPdfText(selectedPdf) : "";
     const response=await fetch("/api/tutor",{
       method:"POST",
       headers:{"Content-Type":"application/json"},
       body:JSON.stringify({
         message:userText,
         imageDataUrl,
-        pdfDataUrl,
+        pdfText,
         subject:selectedSubject || null,
         history:localMessages.slice(-12).map(({role,text})=>({role,text}))
       })
@@ -202,7 +221,7 @@ sendBtn.addEventListener("click",async()=>{
 
     const data=await response.json().catch(()=>({}));
     if(!response.ok){
-      throw new Error(data.error || "Impossible de joindre l'API Gemini.");
+      throw new Error(data.error || "Impossible de joindre le service Grok.");
     }
 
     conversationId=null;
@@ -213,7 +232,7 @@ sendBtn.addEventListener("click",async()=>{
     saveMessages();
     renderMessages();
 
-    setResponse("Réponse du Copilote",answer,`Modèle : ${data.model || "Gemini"}`);
+    setResponse("Réponse du Copilote",answer,`Modèle : ${data.model || "Grok"}`);
     statusText.textContent="Réponse reçue";
     promptInput.value="";
     selectedFile=null;
@@ -231,7 +250,7 @@ sendBtn.addEventListener("click",async()=>{
     localMessages.push({role:"assistant",text:`Erreur : ${msg}`});
     saveMessages();
     renderMessages();
-    setResponse("Connexion Gemini",msg,"Vérifiez GEMINI_API_KEY et GEMINI_MODEL dans les variables Vercel.");
+    setResponse("Erreur du Copilote",msg,"Le service utilisé est Grok. Vérifiez XAI_API_KEY dans Vercel si le problème persiste.");
     statusText.textContent="Erreur";
   }finally{
     sendBtn.disabled=false;
