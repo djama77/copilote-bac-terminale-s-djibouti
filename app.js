@@ -138,6 +138,23 @@ removeImage.addEventListener("click",()=>{
   attachmentPreview.hidden=true;
 });
 
+async function extractPdfText(file){
+  if(!window.pdfjsLib) throw new Error("Le lecteur PDF n’est pas chargé. Rechargez la page avec une connexion Internet.");
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  const pdf=await window.pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+  if(pdf.numPages>20) throw new Error("Le PDF contient plus de 20 pages. Envoyez-le en plusieurs parties.");
+  const pages=[];
+  for(let n=1;n<=pdf.numPages;n++){
+    const page=await pdf.getPage(n);
+    const content=await page.getTextContent();
+    const line=content.items.map(item=>item.str||"").join(" ").trim();
+    if(line) pages.push("Page "+n+" : "+line);
+  }
+  const text=pages.join("\n\n").slice(0,20000);
+  if(!text.trim()) throw new Error("Ce PDF semble être un scan sans texte sélectionnable. Envoyez des photos nettes de ses pages.");
+  return text;
+}
+
 async function fileToDataUrl(file){
   if(file.type.startsWith("image/") && "createImageBitmap" in window){
     try{
@@ -189,14 +206,14 @@ sendBtn.addEventListener("click",async()=>{
 
   try{
     const imageDataUrl=selectedFile ? await fileToDataUrl(selectedFile) : null;
-    const pdfDataUrl=selectedPdf ? await fileToDataUrl(selectedPdf) : null;
+    const pdfText=selectedPdf ? await extractPdfText(selectedPdf) : "";
     const response=await fetch("/api/tutor",{
       method:"POST",
       headers:{"Content-Type":"application/json"},
       body:JSON.stringify({
         message:userText,
         imageDataUrl,
-        pdfDataUrl,
+        pdfText,
         subject:selectedSubject || null,
         history:localMessages.slice(-12).map(({role,text})=>({role,text}))
       })
