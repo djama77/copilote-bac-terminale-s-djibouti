@@ -26,7 +26,7 @@ function fileToDataUrl(file){
 function render(){
   root.innerHTML=`
   <main class="app">
-    <header class="hero"><div><small>TERMINALE S · DJIBOUTI</small><h1>Copilote Bac</h1><p>Assistant ChatGPT de Deksan</p></div><span>🎓</span></header>
+    <header class="hero"><div><small>TERMINALE S · DJIBOUTI</small><h1>Copilote Bac</h1><p>Assistant IA de révision</p></div><span>🎓</span></header>
 
     <section class="card">
       <h2>Matières</h2>
@@ -68,7 +68,7 @@ function render(){
 
     try{
       const imageDataUrl=file?await fileToDataUrl(file):null;
-      const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,imageDataUrl,subject,conversationId})});
+      const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,imageDataUrl,subject,conversationId,history:messages.slice(-12)})});
       const data=await res.json().catch(()=>({}));
       if(!res.ok)throw new Error(data.error||'Erreur du serveur');
       conversationId=data.conversationId||conversationId;
