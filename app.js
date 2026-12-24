@@ -116,6 +116,8 @@ function handlePhotoSelection(e){
   preview.style.display="";
   const url=URL.createObjectURL(selectedFile);
   preview.src=url;
+  preview.onerror=()=>{preview.style.display="none";statusText.textContent="Aperçu indisponible, mais la photo peut être envoyée.";};
+  preview.onload=()=>{preview.style.display="";};
   attachmentPreview.hidden=false;
   if(!promptInput.value.trim()) promptInput.value="/photo-corrige — ";
   statusText.textContent="Photo prête";
@@ -182,7 +184,7 @@ sendBtn.addEventListener("click",async()=>{
 
   sendBtn.disabled=true;
   sendBtn.textContent="Envoi…";
-  statusText.textContent="Gemini réfléchit…";
+  statusText.textContent="Grok prépare la réponse…";
   setResponse("Copilote Bac","Analyse en cours…","");
 
   try{
@@ -202,7 +204,7 @@ sendBtn.addEventListener("click",async()=>{
 
     const data=await response.json().catch(()=>({}));
     if(!response.ok){
-      throw new Error(data.error || "Impossible de joindre l'API Gemini.");
+      throw new Error(data.error || "Impossible de joindre le service Grok.");
     }
 
     conversationId=null;
@@ -213,7 +215,7 @@ sendBtn.addEventListener("click",async()=>{
     saveMessages();
     renderMessages();
 
-    setResponse("Réponse du Copilote",answer,`Modèle : ${data.model || "Gemini"}`);
+    setResponse("Réponse du Copilote",answer,`Modèle : ${data.model || "Grok"}`);
     statusText.textContent="Réponse reçue";
     promptInput.value="";
     selectedFile=null;
@@ -231,7 +233,7 @@ sendBtn.addEventListener("click",async()=>{
     localMessages.push({role:"assistant",text:`Erreur : ${msg}`});
     saveMessages();
     renderMessages();
-    setResponse("Connexion Gemini",msg,"Vérifiez GEMINI_API_KEY et GEMINI_MODEL dans les variables Vercel.");
+    setResponse("Erreur du Copilote",msg,"Le service utilisé est Grok. Vérifiez XAI_API_KEY dans Vercel si le problème persiste.");
     statusText.textContent="Erreur";
   }finally{
     sendBtn.disabled=false;
