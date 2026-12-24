@@ -76,14 +76,16 @@ export default async function handler(req, res) {
 
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
-    const message = typeof body.message === "string" ? body.message.trim() : "";
+    let message = typeof body.message === "string" ? body.message.trim() : "";
+    const pdfText = typeof body.pdfText === "string" ? body.pdfText.trim() : "";
+    if (pdfText) {
+      if (pdfText.length > 20000) return sendJson(res, 400, { error: "Le texte extrait du PDF est trop long. Envoyez un document plus court." });
+      message = [message, "Texte extrait du PDF :\n" + pdfText].filter(Boolean).join("\n\n");
+    }
     const subject = typeof body.subject === "string" ? body.subject.trim() : "";
 
     if (!message && !body.imageDataUrl && !body.pdfDataUrl) {
       return sendJson(res, 400, { error: "Ajoutez une consigne, une photo ou un sujet PDF." });
-    }
-    if (body.pdfDataUrl) {
-      return sendJson(res, 400, { error: "Les fichiers PDF ne sont pas encore pris en charge. Envoyez une photo nette de chaque page ou copiez le texte du sujet dans le message." });
     }
     const imageDataUrl = typeof body.imageDataUrl === "string" ? body.imageDataUrl : "";
     if (imageDataUrl && (!imageDataUrl.startsWith("data:image/") || imageDataUrl.length > 5500000)) {
