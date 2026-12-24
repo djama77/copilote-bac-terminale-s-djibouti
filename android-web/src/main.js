@@ -26,7 +26,7 @@ function fileToDataUrl(file){
 function render(){
   root.innerHTML=`
   <main class="app">
-    <header class="hero"><div><small>TERMINALE S · DJIBOUTI</small><h1>Copilote Bac</h1><p>Assistant IA de révision</p></div><span>🎓</span></header>
+    <header class="hero"><div><small>TERMINALE S · DJIBOUTI</small><h1>Copilote Bac</h1><p>Assistant IA de révision</p><p class="credit">Conçu par Djama Ali Houssein<br>Pour les élèves de Terminale S d’Ali Sabieh</p></div><span>🎓</span></header>
 
     <section class="card">
       <h2>Matières</h2>
