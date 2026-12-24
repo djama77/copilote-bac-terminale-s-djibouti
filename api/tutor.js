@@ -65,10 +65,10 @@ export default async function handler(req, res) {
     return sendJson(res, 405, { error: "Méthode non autorisée. Utilisez POST." });
   }
 
-  const apiKey = process.env.GROQ_API_KEY;
+  const apiKey = process.env.XAI_API_KEY;
   if (!apiKey || !apiKey.trim()) {
     return sendJson(res, 503, {
-      error: "Configuration IA incomplète : ajoutez gratuitement une clé GROQ_API_KEY dans les variables d'environnement Vercel, puis redéployez."
+      error: "Configuration IA incomplète : ajoutez votre clé XAI_API_KEY dans les variables d'environnement Vercel, puis redéployez."
     });
   }
 
@@ -87,8 +87,8 @@ export default async function handler(req, res) {
     }
 
     const messages = buildMessages(body.history, message, subject);
-    const model = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
-    const upstream = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    const model = process.env.GROK_MODEL || "grok-4.7";
+    const upstream = await fetch("https://api.x.ai/v1/chat/completions", {
       method: "POST",
       headers: {
         "Authorization": "Bearer " + apiKey.trim(),
@@ -107,17 +107,17 @@ export default async function handler(req, res) {
     if (!upstream.ok) {
       const apiMessage = data && data.error && data.error.message
         ? data.error.message
-        : "Le service Groq a refusé la requête.";
-      console.error("Groq API error:", upstream.status, apiMessage);
+        : "Le service Grok a refusé la requête.";
+      console.error("Grok API error:", upstream.status, apiMessage);
       const status = upstream.status === 401 || upstream.status === 403 ? 503 :
         upstream.status === 429 ? 429 : upstream.status === 400 ? 400 : 502;
       const userMessage = upstream.status === 401 || upstream.status === 403
-        ? "La clé Groq configurée dans Vercel est invalide. Vérifiez GROQ_API_KEY."
+        ? "La clé Grok configurée dans Vercel est invalide. Vérifiez XAI_API_KEY."
         : upstream.status === 429
-          ? "La limite gratuite Groq est atteinte. Réessayez après le renouvellement du quota."
+          ? "Le quota ou le crédit API Grok est insuffisant. Vérifiez la facturation xAI."
           : upstream.status === 400
-            ? "Groq n'a pas accepté la demande. Réduisez la longueur du message ou vérifiez le modèle configuré."
-            : "Erreur du service Groq (" + upstream.status + ") : " + apiMessage;
+            ? "Grok n'a pas accepté la demande. Réduisez la longueur du message ou vérifiez le modèle configuré."
+            : "Erreur du service Grok (" + upstream.status + ") : " + apiMessage;
       return sendJson(res, status, { error: userMessage });
     }
 
@@ -127,15 +127,15 @@ export default async function handler(req, res) {
       : "";
     if (!answer) {
       console.error("Groq response without text:", JSON.stringify(data).slice(0, 1200));
-      return sendJson(res, 502, { error: "Groq a répondu sans texte exploitable. Réessaie avec une consigne plus précise." });
+      return sendJson(res, 502, { error: "Grok a répondu sans texte exploitable. Réessaie avec une consigne plus précise." });
     }
 
     return sendJson(res, 200, { answer, conversationId: null, model });
   } catch (error) {
-    console.error("Copilote Groq error:", error);
+    console.error("Copilote Grok error:", error);
     const message = error && error.name === "TimeoutError"
       ? "Le délai de réponse est dépassé. Réessaie avec une consigne plus courte."
-      : "Impossible de joindre le service Groq. Vérifie la connexion puis réessaie.";
+      : "Impossible de joindre le service Grok. Vérifie la connexion puis réessaie.";
     return sendJson(res, 502, { error: message });
   }
 }
