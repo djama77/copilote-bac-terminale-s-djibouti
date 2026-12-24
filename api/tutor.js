@@ -126,7 +126,7 @@ export default async function handler(req, res) {
       ? data.choices[0].message.content.trim()
       : "";
     if (!answer) {
-      console.error("Groq response without text:", JSON.stringify(data).slice(0, 1200));
+      console.error("Grok response without text:", JSON.stringify(data).slice(0, 1200));
       return sendJson(res, 502, { error: "Grok a répondu sans texte exploitable. Réessaie avec une consigne plus précise." });
     }
 
