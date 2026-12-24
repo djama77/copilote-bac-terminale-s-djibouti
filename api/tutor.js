@@ -82,7 +82,7 @@ export default async function handler(req, res) {
     }
     if (body.imageDataUrl || body.pdfDataUrl) {
       return sendJson(res, 400, {
-        error: "Cette version gratuite avec Groq traite les questions écrites. L'analyse des photos et des PDF nécessite un modèle multimodal compatible qui n'est pas activé dans cette version."
+        error: "Cette version avec Grok traite les questions écrites. L'analyse des photos et des PDF nécessite un modèle multimodal compatible qui n'est pas activé dans cette version."
       });
     }
 
