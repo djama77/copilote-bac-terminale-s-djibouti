@@ -70,10 +70,12 @@ Ne jamais prétendre qu'un contenu est CRIPEN officiel s'il ne vient pas d'une s
 - styles.css : design responsive ;
 - app.js : navigation, commandes, photo et ajout de sujet PDF ;
 - manifest.webmanifest et sw.js : base PWA installable ;
-- api/tutor.js : intégration Google Gemini API côté serveur.
+- api/tutor.js : intégration xAI Grok API côté serveur.
 
 La clé API reste exclusivement côté serveur. Ne jamais placer GEMINI_API_KEY dans le navigateur, GitHub Actions publiques ou l'APK.
 
-Le chatbot utilise l'API Google Gemini generateContent via /api/tutor, avec historique multi-tours envoyé depuis le navigateur, lecture de photos et de sujets PDF. Le modèle par défaut est gemini-3.1-flash-lite ; il peut être remplacé avec GEMINI_MODEL. La clé GEMINI_API_KEY doit être configurée côté serveur dans Vercel.
+Le chatbot utilise l'API xAI Grok via /api/tutor, avec historique multi-tours envoyé depuis le navigateur. Le modèle par défaut est grok-4.7 ; il peut être remplacé avec GROK_MODEL. La clé XAI_API_KEY doit être configurée exclusivement côté serveur dans Vercel.
 
-Après ajout ou modification des variables d'environnement, redéployer le backend. Pour obtenir une clé, utiliser https://aistudio.google.com/apikey et l'ajouter dans Vercel > Settings > Environment Variables (Production).
+Cette configuration traite les questions écrites. L'analyse des photos et des PDF n'est pas activée dans cette version.
+
+Pour obtenir une clé, créer un compte sur https://console.x.ai/ puis générer une clé dans la rubrique API Keys. Ajouter cette clé dans Vercel > Settings > Environment Variables sous le nom XAI_API_KEY (Production), puis redéployer le backend. Ne jamais publier la clé dans GitHub ni dans le navigateur.
