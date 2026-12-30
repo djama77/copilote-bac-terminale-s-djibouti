@@ -1,4 +1,4 @@
-const CACHE = "copilote-bac-v6";
+const CACHE = "copilote-bac-v7";
 const BASE = new URL("./", self.registration.scope);
 const ASSETS = ["", "index.html", "styles.css", "app.js", "manifest.webmanifest"].map(path => new URL(path, BASE).href);
 

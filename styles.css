@@ -12,3 +12,21 @@
 .maths-annales-block .resource-link strong { color: inherit; }
 .maths-annales-block .resource-link span, .maths-annales-block .resource-link small { color: var(--muted, #64748b); }
 .maths-annales-block .resource-link:hover { border-color: var(--accent, #3b82f6); transform: translateY(-1px); }
+
+/* Premier bac blanc */
+.bb1 { margin-bottom: 22px; scroll-margin-top: 16px; }
+.bb1 h3 { margin: 5px 0; font-size: 21px; }
+.bb1 p { color: #c0cee1; line-height: 1.5; margin: 8px 0 14px; }
+.bb1 details { background: #101f33; border: 1px solid #334963; border-radius: 14px; margin-top: 10px; padding: 0 14px; }
+.bb1 summary { padding: 15px 0; font-weight: 700; cursor: pointer; }
+.bb1 small { color: #a7e8dc; font-weight: 500; margin-left: 6px; white-space: nowrap; }
+.bb1 a { color: #9de7ff; }
+.bb1-row { display: grid; grid-template-columns: 1fr repeat(2, minmax(88px, 16%)); align-items: center; gap: 8px; padding: 9px 0; border-top: 1px solid #334963; }
+.bb1-row a { display: grid; place-items: center; min-height: 44px; border: 1px solid #44718b; border-radius: 10px; text-decoration: none; font-weight: 600; }
+.bb1-row a:first-of-type { background: #9de7ff; color: #102037; }
+.bb1 a:hover, .bb1 summary:hover { text-decoration: underline; }
+.bb1 :focus-visible { outline: 2px solid #fde68a; outline-offset: 2px; }
+@media (max-width: 520px) {
+  .bb1-row { grid-template-columns: 1fr 1fr; }
+  .bb1-row strong { grid-column: 1 / -1; }
+}

@@ -2,6 +2,10 @@
 
 Projet pédagogique open source pour accompagner les élèves de Terminale S à Djibouti en Mathématiques, Physique, Chimie, SVT et Philosophie.
 
+## [Premier bac blanc • Sujets et corrigés](content/premier-bac-blanc.md)
+
+Dans l’application, ouvrir **Préparation au Bac → Premier bac blanc** et choisir une matière. Accès direct via `#premier-bac-blanc`. Les documents externes nécessitent une connexion.
+
 ## Préparation au Bac — V2.2
 
 Le tableau de bord comprend un parcours **Préparation au Bac** :
