@@ -80,6 +80,16 @@ La clé API reste exclusivement côté serveur. Ne jamais placer XAI_API_KEY dan
 
 Le chatbot utilise l'API xAI Grok via /api/tutor, avec historique multi-tours envoyé depuis le navigateur. Le modèle par défaut est grok-4.7 ; il peut être remplacé avec GROK_MODEL. La clé XAI_API_KEY doit être configurée exclusivement côté serveur dans Vercel.
 
-Cette configuration traite les questions écrites. L'analyse des photos et des PDF n'est pas activée dans cette version.
+### Questions, photos et PDF
+
+Le web utilise PDF.js 4.10.38 chargé depuis cdnjs. Le lecteur nécessite une connexion et un navigateur moderne. Sélectionner jusqu’à 6 pages consécutives d’un PDF de 15 Mo maximum. Chaque page est rendue en JPEG avec un extrait de texte si disponible. La requête totale est limitée à 4 Mo. En cas de dépassement, réduire la plage. Les images ne sont pas conservées dans l’historique. Les joindre à nouveau pour une question visuelle ultérieure.
+
+Le fournisseur doit accepter les images sur Chat Completions. Configurer GROK_VISION_MODEL si le modèle visuel diffère du modèle texte. TUTOR_ALLOWED_ORIGINS est une liste séparée par des virgules pour les origines autorisées de l’application mobile. Le quota local de 12 appels par minute et par adresse sur chaque instance ne couvre pas les redémarrages ou les instances parallèles. Configurer également un plafond partagé chez l’hébergeur avant diffusion large.
+
+Le serveur lit le manifeste, les modules, les commandes et les URL du registre au démarrage. Il sélectionne les instructions par commande et matière. Une URL référencée ne fournit pas le contenu du document au tuteur.
+
+### Vérifications
+
+Depuis la racine avec Node 22.12 ou supérieur, exécuter `node --test tests/*.test.mjs`. Les tests simulent les appels IA. En prévisualisation, vérifier une photo, un PDF texte avec graphique, une page scannée et un PDF de plus de 6 pages. Contrôler la lisibilité des axes et les numéros de page. Tester également le retour Accueil, la remise à zéro et les liens d’annales. L’APK possède encore son propre écran sans lecteur PDF.
 
 Pour obtenir une clé, créer un compte sur https://console.x.ai/ puis générer une clé dans la rubrique API Keys. Ajouter cette clé dans Vercel > Settings > Environment Variables sous le nom XAI_API_KEY (Production), puis redéployer le backend. Ne jamais publier la clé dans GitHub ni dans le navigateur.

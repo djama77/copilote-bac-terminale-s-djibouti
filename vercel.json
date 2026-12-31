@@ -5,9 +5,20 @@
     {
       "source": "/sw.js",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" },
-        { "key": "Service-Worker-Allowed", "value": "/" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        },
+        {
+          "key": "Service-Worker-Allowed",
+          "value": "/"
+        }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/tutor.js": {
+      "includeFiles": "{manifest.yaml,skills/**/SKILL.md,config/copilote_commands.json,sources/registry.json}"
+    }
+  }
 }

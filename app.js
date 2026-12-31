@@ -20,8 +20,15 @@ const newChatBtn=document.getElementById("newChatBtn");
 let selectedSubject="";
 let selectedFile=null;
 let selectedPdf=null;
-let conversationId=localStorage.getItem("copiloteConversationId") || null;
-let localMessages=JSON.parse(localStorage.getItem("copiloteMessages") || "[]");
+const pages=document.getElementById("pages");
+const pageRange=document.getElementById("pageRange");
+let pending=null;
+let previewUrl=null;
+let localMessages=[];
+try{
+  const saved=JSON.parse(localStorage.getItem("copiloteMessages") || "[]");
+  if(Array.isArray(saved)) localMessages=saved.filter(m=>m && typeof m.text==="string").slice(-40);
+}catch{ /* Navigation privée ou ancien format. */ }
 
 function saveMessages(){
   localStorage.setItem("copiloteMessages", JSON.stringify(localMessages.slice(-40)));
@@ -34,7 +41,7 @@ function renderMessages(){
     const bubble=document.createElement("div");
     bubble.className=`chat-bubble ${msg.role}`;
     const label=document.createElement("strong");
-    label.textContent=msg.role==="user" ? "Deksan" : "Copilote";
+    label.textContent=msg.role==="user" ? "Moi" : "Copilote";
     const text=document.createElement("p");
     text.textContent=msg.text;
     bubble.append(label,text);
@@ -45,7 +52,13 @@ function renderMessages(){
 renderMessages();
 
 newChatBtn?.addEventListener("click",()=>{
-  conversationId=null;
+  pending?.abort();
+  pending=null;
+  sendBtn.disabled=false;
+  sendBtn.textContent="Envoyer";
+  clearAttachment();
+  selectedSubject="";
+  subjectButtons.forEach(b=>b.classList.remove("selected"));
   localMessages=[];
   localStorage.removeItem("copiloteConversationId");
   localStorage.removeItem("copiloteMessages");
@@ -60,7 +73,7 @@ actionCards.forEach(card=>{
   card.addEventListener("click",()=>{
     const command=card.dataset.command;
     const title=card.querySelector(".title")?.textContent?.trim()||"";
-    promptInput.value=`${command} ${selectedSubject ? "— "+selectedSubject+" — " : "— "}`;
+    promptInput.value=`${command} — `;
     promptInput.focus();
     statusText.textContent=title;
     document.getElementById("assistantPanel").scrollIntoView({behavior:"smooth",block:"center"});
@@ -72,69 +85,98 @@ subjectButtons.forEach(btn=>{
     subjectButtons.forEach(b=>b.classList.remove("selected"));
     btn.classList.add("selected");
     selectedSubject=btn.dataset.subject;
-    promptInput.value=`/cours — ${selectedSubject} — `;
+    if(!promptInput.value.trim()) promptInput.value="/cours — ";
     statusText.textContent=`Matière : ${selectedSubject}`;
     promptInput.focus();
   });
 });
 
-pdfInput?.addEventListener("change",e=>{
-  selectedPdf=e.target.files?.[0]||null;
-  if(!selectedPdf)return;
-  if(selectedPdf.type!=="application/pdf" || selectedPdf.size>2_700_000){
-    selectedPdf=null;
-    pdfInput.value="";
-    statusText.textContent="Choisir un PDF de moins de 2,7 Mo";
+function clearAttachment(){
+  selectedPdf=selectedFile=null;
+  for(const input of [photoInput,cameraInput,pdfInput]) input.value="";
+  if(previewUrl) URL.revokeObjectURL(previewUrl);
+  previewUrl=null;
+  preview.removeAttribute("src");
+  preview.hidden=pageRange.hidden=attachmentPreview.hidden=true;
+  pdfPreviewName.textContent=pages.value="";
+}
+
+pdfInput.addEventListener("change",e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  clearAttachment();
+  if(file.type!=="application/pdf" || file.size>15000000){
+    statusText.textContent="Choisis un PDF de 15 Mo maximum.";
     return;
   }
-  selectedFile=null;
-  photoInput.value="";
-  preview.removeAttribute("src");
-  attachmentPreview.hidden=false;
-  preview.style.display="none";
-  attachmentPreview.dataset.pdfName=selectedPdf.name;
-  if(pdfPreviewName)pdfPreviewName.textContent=`PDF sélectionné : ${selectedPdf.name}`;
-  statusText.textContent=`PDF prêt : ${selectedPdf.name}`;
-  if(!promptInput.value.trim()) promptInput.value="/corrige-annale — Corrige toutes les questions du sujet, étape par étape.";
+  selectedPdf=file;
+  pageRange.hidden=attachmentPreview.hidden=false;
+  pdfPreviewName.textContent=file.name;
+  statusText.textContent="Toutes les pages si le PDF en contient 6 ou moins.";
 });
 
 function handlePhotoSelection(e){
-  const file=e.target.files?.[0]||null;
+  const file=e.target.files[0];
   if(!file)return;
-  if(!file.type.startsWith("image/") || file.size > 4_000_000){
-    statusText.textContent="Choisir une image de moins de 4 Mo";
-    photoInput.value="";
-    if(cameraInput)cameraInput.value="";
-    selectedFile=null;
+  clearAttachment();
+  if(!file.type.startsWith("image/") || file.size>10000000){
+    statusText.textContent="Choisis une image de 10 Mo maximum.";
     return;
   }
   selectedFile=file;
-  selectedPdf=null;
-  if(pdfInput)pdfInput.value="";
-  if(pdfPreviewName)pdfPreviewName.textContent="";
-  attachmentPreview.dataset.pdfName="";
-  preview.style.display="";
-  const url=URL.createObjectURL(selectedFile);
-  preview.src=url;
-  attachmentPreview.hidden=false;
-  if(!promptInput.value.trim()) promptInput.value="/photo-corrige — ";
+  preview.src=previewUrl=URL.createObjectURL(file);
+  preview.hidden=attachmentPreview.hidden=false;
   statusText.textContent="Photo prête";
 }
 photoInput.addEventListener("change",handlePhotoSelection);
-cameraInput?.addEventListener("change",handlePhotoSelection);
-
+cameraInput.addEventListener("change",handlePhotoSelection);
 removeImage.addEventListener("click",()=>{
-  selectedFile=null;
-  selectedPdf=null;
-  photoInput.value="";
-  if(cameraInput)cameraInput.value="";
-  if(pdfInput)pdfInput.value="";
-  preview.src="";
-  preview.style.display="";
-  attachmentPreview.dataset.pdfName="";
-  if(pdfPreviewName)pdfPreviewName.textContent="";
-  attachmentPreview.hidden=true;
+  clearAttachment();
+  statusText.textContent="Document retiré";
 });
+
+function pageNumbers(range,total){
+  const match=/^(\d+)(?:\s*-\s*(\d+))?$/.exec(range.trim() || "1-"+total);
+  const start=Number(match?.[1]), end=Number(match?.[2] || start);
+  if(!match || start<1 || end<start || end>total || end-start>=6)
+    throw new Error("Ce PDF contient "+total+" page(s). Choisis 1 à 6 pages consécutives, par exemple 1-"+Math.min(total,6)+".");
+  return Array.from({length:end-start+1},(_,i)=>i+start);
+}
+
+async function readPdf(file,range,signal){
+  const base="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/";
+  const pdfjs=await import(base+"pdf.min.mjs").catch(()=>{
+    throw new Error("Lecteur PDF indisponible. Vérifie ta connexion ou envoie une photo.");
+  });
+  pdfjs.GlobalWorkerOptions.workerSrc=base+"pdf.worker.min.mjs";
+  const task=pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false});
+  const images=[],texts=[];
+  try{
+    const pdf=await task.promise;
+    for(const n of pageNumbers(range,pdf.numPages)){
+      signal.throwIfAborted();
+      const page=await pdf.getPage(n);
+      const original=page.getViewport({scale:1});
+      const viewport=page.getViewport({scale:1800/Math.max(original.width,original.height)});
+      const canvas=document.createElement("canvas");
+      canvas.width=Math.ceil(viewport.width);
+      canvas.height=Math.ceil(viewport.height);
+      try{
+        await page.render({canvasContext:canvas.getContext("2d"),viewport}).promise;
+        images.push(canvas.toDataURL("image/jpeg",0.83));
+        const content=await page.getTextContent().catch(()=>({items:[]}));
+        const text=content.items.map(item=>item.str || "").join(" ");
+        texts.push("Page "+n+" : "+text.slice(0,4900)+(text.length>4900?" [suite sur image]":""));
+      }finally{
+        canvas.width=canvas.height=0;
+        page.cleanup();
+      }
+    }
+    return {images,pdfText:texts.join("\n")};
+  }finally{
+    await task.destroy();
+  }
+}
 
 async function fileToDataUrl(file){
   if(file.type.startsWith("image/") && "createImageBitmap" in window){
@@ -175,67 +217,46 @@ sendBtn.addEventListener("click",async()=>{
     return;
   }
 
-  const userText=text || "/photo-corrige — Corrige cet exercice étape par étape.";
-  localMessages.push({role:"user",text:userText});
-  saveMessages();
-  renderMessages();
-
+  const photo=selectedFile, pdf=selectedPdf, range=pages.value;
+  const userText=text || (pdf ? "/corrige-annale" : "/photo-corrige")+" — Corrige toutes les questions dans l’ordre.";
+  const controller=new AbortController();
+  pending=controller;
   sendBtn.disabled=true;
   sendBtn.textContent="Envoi…";
-  statusText.textContent="Gemini réfléchit…";
-  setResponse("Copilote Bac","Analyse en cours…","");
-
+  statusText.textContent=pdf?"Lecture du PDF…":"Analyse en cours…";
+  demoResponse.hidden=true;
+  const payload={message:userText,subject:selectedSubject,history:localMessages.slice(-12)};
   try{
-    const imageDataUrl=selectedFile ? await fileToDataUrl(selectedFile) : null;
-    const pdfDataUrl=selectedPdf ? await fileToDataUrl(selectedPdf) : null;
+    if(pdf) Object.assign(payload,await readPdf(pdf,range,controller.signal));
+    if(photo) payload.imageDataUrl=await fileToDataUrl(photo);
+    if(pending!==controller)return;
+    const body=JSON.stringify(payload);
+    if(new Blob([body]).size>4000000) throw new Error("Envoi trop lourd. Choisis moins de pages ou une photo plus petite.");
+    statusText.textContent="Copilote réfléchit…";
     const response=await fetch("/api/tutor",{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        message:userText,
-        imageDataUrl,
-        pdfDataUrl,
-        subject:selectedSubject || null,
-        history:localMessages.slice(-12).map(({role,text})=>({role,text}))
-      })
+      method:"POST", headers:{"Content-Type":"application/json"},body,signal:controller.signal
     });
-
     const data=await response.json().catch(()=>({}));
-    if(!response.ok){
-      throw new Error(data.error || "Impossible de joindre l'API Gemini.");
-    }
-
-    conversationId=null;
-    localStorage.removeItem("copiloteConversationId");
-
-    const answer=data.answer || "Aucune réponse.";
-    localMessages.push({role:"assistant",text:answer});
-    saveMessages();
+    if(pending!==controller)return;
+    if(!response.ok || !data.answer)throw new Error(data.error || "Réponse indisponible. Réessaie.");
+    const label=pdf?" [PDF • "+(range || "toutes les pages")+"]":photo?" [Photo]":"";
+    localMessages.push({role:"user",text:userText+label},{role:"assistant",text:data.answer});
+    localMessages=localMessages.slice(-40);
     renderMessages();
-
-    setResponse("Réponse du Copilote",answer,`Modèle : ${data.model || "Gemini"}`);
     statusText.textContent="Réponse reçue";
-    promptInput.value="";
-    selectedFile=null;
-    selectedPdf=null;
-    photoInput.value="";
-    if(cameraInput)cameraInput.value="";
-    if(pdfInput)pdfInput.value="";
-    preview.src="";
-    preview.style.display="";
-    attachmentPreview.dataset.pdfName="";
-    if(pdfPreviewName)pdfPreviewName.textContent="";
-    attachmentPreview.hidden=true;
+    try{saveMessages()}catch{statusText.textContent="Réponse reçue, historique non enregistré."}
+    if(promptInput.value.trim()===text)promptInput.value="";
+    if(selectedFile===photo && selectedPdf===pdf && pages.value===range)clearAttachment();
   }catch(error){
-    const msg=error?.message || "Une erreur est survenue.";
-    localMessages.push({role:"assistant",text:`Erreur : ${msg}`});
-    saveMessages();
-    renderMessages();
-    setResponse("Connexion Gemini",msg,"Vérifiez GEMINI_API_KEY et GEMINI_MODEL dans les variables Vercel.");
-    statusText.textContent="Erreur";
+    if(pending!==controller)return;
+    statusText.textContent="Envoi interrompu";
+    setResponse("Copilote Bac",error.message,"La consigne reste disponible pour réessayer.");
   }finally{
-    sendBtn.disabled=false;
-    sendBtn.textContent="Envoyer";
+    if(pending===controller){
+      pending=null;
+      sendBtn.disabled=false;
+      sendBtn.textContent="Envoyer";
+    }
   }
 });
 
@@ -245,6 +266,7 @@ promptInput.addEventListener("keydown",e=>{
 
 document.querySelectorAll("[data-scroll]").forEach(btn=>{
   btn.addEventListener("click",()=>{
+    document.querySelectorAll("[data-scroll]").forEach(item=>item.classList.toggle("active",item===btn));
     const id=btn.dataset.scroll;
     const target=id==="subjects"?document.querySelector(".subjects"):document.getElementById(id);
     target?.scrollIntoView({behavior:"smooth",block:"start"});

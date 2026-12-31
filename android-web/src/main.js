@@ -40,7 +40,7 @@ function render(){
 
     <section class="card chat">
       <div class="chat-head"><h2>Chat</h2><button id="newChat" class="secondary">Nouvelle conversation</button></div>
-      <div id="history" class="history">${messages.map(m=>`<div class="bubble ${m.role}"><strong>${m.role==='user'?'Deksan':'Copilote'}</strong><p></p></div>`).join('')}</div>
+      <div id="history" class="history">${messages.map(m=>`<div class="bubble ${m.role}"><strong>${m.role==='user'?'Moi':'Copilote'}</strong><p></p></div>`).join('')}</div>
       <textarea id="prompt" placeholder="Pose ta question ou choisis un outil…"></textarea>
       <label class="photo">📷 Ajouter une photo<input id="photo" type="file" accept="image/*" capture="environment"></label>
       <div class="send-row"><span id="status">${API_URL?'Prêt':'URL API à configurer'}</span><button id="send">Envoyer</button></div>
@@ -63,12 +63,12 @@ function render(){
     if(file&&file.size>4_000_000){document.getElementById('status').textContent='Photo trop volumineuse (max 4 Mo)';return}
 
     messages.push({role:'user',text});save();render();
-    document.getElementById('status').textContent='ChatGPT réfléchit…';
+    document.getElementById('status').textContent='Copilote réfléchit…';
     document.getElementById('send').disabled=true;
 
     try{
       const imageDataUrl=file?await fileToDataUrl(file):null;
-      const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,imageDataUrl,subject,conversationId,history:messages.slice(-12)})});
+      const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,imageDataUrl,subject,conversationId,history:messages.slice(-13,-1)})});
       const data=await res.json().catch(()=>({}));
       if(!res.ok)throw new Error(data.error||'Erreur du serveur');
       conversationId=data.conversationId||conversationId;

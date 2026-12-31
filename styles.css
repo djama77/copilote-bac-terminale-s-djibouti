@@ -30,3 +30,10 @@
   .bb1-row { grid-template-columns: 1fr 1fr; }
   .bb1-row strong { grid-column: 1 / -1; }
 }
+
+[hidden] { display: none !important; }
+#pageRange { display:block; margin: .5rem 0; }
+#pages { padding:.5rem; border-radius:.5rem; font-size:1rem; }
+#attachmentPreview { max-width:100%; overflow-wrap:anywhere; padding-right:2rem; }
+.chat-bubble p { overflow-wrap:anywhere; }
+.composer small { display:block; color:#bbccdd; line-height:1.45; margin:.5rem 0; }
