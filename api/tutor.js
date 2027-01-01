@@ -29,6 +29,23 @@ Philosophie : niveau lycée, vocabulaire simple, connecteurs logiques et structu
 Style : français simple, naturel, clair et pédagogique. Ne jamais inventer une donnée illisible.
 `;
 
+
+export function providerDiagnostic(data) {
+  const raw = typeof data?.error === "string" ? data.error :
+    typeof data?.error?.message === "string" ? data.error.message :
+    typeof data?.message === "string" ? data.message : "";
+  const code = typeof data?.code === "string" ? data.code :
+    typeof data?.error?.code === "string" ? data.error.code : "";
+  const text = raw+" "+code;
+  const parameter = ["temperature","max_tokens","max_completion_tokens","messages","image_url"]
+    .find(name=>text.toLowerCase().includes(name)) || null;
+  const category = /credit|billing|balance|payment|quota/i.test(text) ? "quota" :
+    /model/i.test(text) && /not exist|not found|unavailable|access|invalid|unknown/i.test(text) ? "model" :
+    parameter ? "parameter" :
+    /api.?key|unauthorized|authentication/i.test(text) ? "authentication" : "request";
+  return {category,parameter};
+}
+
 function sendJson(res, status, payload) {
   res.statusCode = status;
   res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -137,7 +154,22 @@ export default async function handler(req, res) {
 
     const data = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
-      console.error("Tuteur : statut fournisseur", upstream.status);
+      const diagnostic = providerDiagnostic(data);
+      console.error("Tuteur : diagnostic fournisseur", JSON.stringify({status:upstream.status,model,...diagnostic}));
+      if (upstream.status === 400) {
+        try {
+          const catalogResponse = await fetch("https://api.x.ai/v1/models", {
+            headers:{Authorization:"Bearer "+apiKey},
+            signal:AbortSignal.timeout(5000)
+          });
+          if (catalogResponse.ok) {
+            const catalog = await catalogResponse.json();
+            const ids = Array.isArray(catalog.data) ? catalog.data.map(item=>item?.id)
+              .filter(id=>typeof id==="string" && /^[a-zA-Z0-9_.:/-]{1,100}$/.test(id)).slice(0,40) : [];
+            console.error("Tuteur : catalogue modèles", JSON.stringify(ids));
+          }
+        } catch { /* Le diagnostic ne remplace pas la réponse d'erreur. */ }
+      }
       const status = [401,403].includes(upstream.status) ? 503 :
         [400,413,429].includes(upstream.status) ? upstream.status : 502;
       const error = status === 429 ? "Service occupé. Réessaie plus tard." :
