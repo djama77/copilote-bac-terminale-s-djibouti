@@ -6,7 +6,7 @@ import handler from '../api/tutor.js';
 import {rateLimit} from '../lib/rate-limit.mjs';
 import {renderAnswer} from '../lib/render.mjs';
 
-process.env.XAI_API_KEY='test-only';
+process.env.GEMINI_API_KEY='test-only';
 process.env.TUTOR_ALLOWED_ORIGINS='https://localhost';
 async function request(body,ip='regression'){
   const res={headers:{},setHeader(k,v){this.headers[k]=v},end(text){this.data=JSON.parse(text)}};
@@ -23,10 +23,10 @@ test('JSON invalide et requête trop longue ne déclenchent aucun appel IA',asyn
 test('message inclus dans le précédent conservé et réponse tronquée signalée',async()=>{
   let payload;global.fetch=async(_,options)=>{
     payload=JSON.parse(options.body);
-    return {ok:true,json:async()=>({choices:[{finish_reason:'length',message:{content:'Début'}}]})};
+    return {ok:true,json:async()=>({candidates:[{finishReason:'MAX_TOKENS',content:{parts:[{text:'Début'}]}}]})};
   };
   const result=await request({message:'2+2',history:[{role:'user',text:'Explique 2+2 en détail'}]});
-  assert.equal(payload.messages.at(-1).content,'2+2');
+  assert.equal(payload.contents.at(-1).parts.at(-1).text,'2+2');
   assert.match(result.data.answer,/Réponse incomplète/);
 });
 test('quota Redis partagé et refus des demandes en cas de panne configurée',async()=>{
