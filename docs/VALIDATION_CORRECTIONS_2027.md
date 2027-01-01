@@ -6,7 +6,7 @@ Cette évolution ne contient aucun fichier du dossier DEKSAN.
 - Pièces jointes : lecture des images et de 1 à 6 pages PDF, texte et figures conservés.
 - Instructions pédagogiques : chargement effectif du manifeste et des 37 modules ; sélection par commande et matière.
 - Discussion : annulation des réponses tardives, pièces jointes effacées, brouillon conservé après erreur, historique corrompu ignoré.
-- Configuration unique xAI : XAI_API_KEY, GROK_MODEL et GROK_VISION_MODEL côté serveur.
+- Configuration unique Google Gemini : GEMINI_API_KEY, GEMINI_MODEL et GEMINI_VISION_MODEL côté serveur.
 - Android : construction depuis la même interface que le site, avec URL API injectée au moment de la compilation.
 - Limites : 4 Mo par requête, 12 demandes par minute par adresse et instance ; compteur partagé facultatif via Upstash Redis REST.
 - Les échecs du compteur partagé configuré bloquent l’appel au fournisseur.

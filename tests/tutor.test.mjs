@@ -2,13 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import handler from '../api/tutor.js';
 
-process.env.XAI_API_KEY='test-only';
+process.env.GEMINI_API_KEY='test-only';
 process.env.TUTOR_ALLOWED_ORIGINS='https://localhost';
 const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
 let sent;
 global.fetch=async (_,opts)=>{
   sent=JSON.parse(opts.body);
-  return {ok:true,json:async()=>({choices:[{message:{content:'OK'}}]})};
+  return {ok:true,json:async()=>({candidates:[{finishReason:'STOP',content:{parts:[{text:'OK'}]}}]})};
 };
 async function call(body,method='POST',origin='https://localhost',ip='test'){
   sent=null;
@@ -18,14 +18,16 @@ async function call(body,method='POST',origin='https://localhost',ip='test'){
 }
 test('texte web et historique Android sans doublon',async()=>{
   assert.equal((await call({message:'ABC',history:[{role:'user',text:'ABC'}]})).statusCode,200);
-  assert.equal(sent.messages.length,2);
-  assert.equal(sent.messages[1].content,'ABC');
+  assert.equal(sent.contents.length,1);
+  assert.ok(sent.systemInstruction.parts[0].text);
+  assert.equal(sent.contents[0].parts[0].text,'ABC');
 });
 test('photo jointe et texte extrait accompagnés de toutes les pages',async()=>{
   await call({imageDataUrl:png});
-  assert.equal(sent.messages.at(-1).content[1].image_url.url,png);
+  assert.equal(sent.contents.at(-1).parts[1].inlineData.data,png.split(',')[1]);
+  assert.equal(sent.contents.at(-1).parts[1].inlineData.mimeType,'image/png');
   await call({images:[png,png],pdfText:'Exercice 2',message:'Corrige'});
-  const parts=sent.messages.at(-1).content;
+  const parts=sent.contents.at(-1).parts;
   assert.match(parts[0].text,/Exercice 2/);
   assert.equal(parts.length,3);
 });
@@ -47,7 +49,7 @@ test('quota par instance',async()=>{
   assert.equal(sent,null);
 });
 test('clé absente',async()=>{
-  delete process.env.XAI_API_KEY;
+  delete process.env.GEMINI_API_KEY;
   assert.equal((await call({message:'test'})).statusCode,503);
 });
 
