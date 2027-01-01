@@ -1,0 +1,24 @@
+import {readFile,writeFile,copyFile,cp,mkdir} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import path from 'node:path';
+
+const root=fileURLToPath(new URL('../',import.meta.url));
+const repo=path.resolve(root,'..');
+const destination=path.join(root,'web-src');
+await mkdir(destination,{recursive:true});
+const api=process.env.VITE_TUTOR_API_URL?.trim();
+if(!api)throw new Error('VITE_TUTOR_API_URL doit être configurée pour construire Android.');
+const url=new URL(api);
+if(url.protocol!=='https:' || url.username || url.password)throw new Error('URL API HTTPS requise.');
+const escape=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+let html=await readFile(path.join(repo,'index.html'),'utf8');
+html=html.replace('</head>','<meta name="tutor-api-url" content="'+escape(url.href)+'" />\n</head>');
+await writeFile(path.join(destination,'index.html'),html);
+for(const file of ['app.js','styles.css'])await copyFile(path.join(repo,file),path.join(destination,file));
+await mkdir(path.join(destination,'lib'),{recursive:true});
+await copyFile(path.join(repo,'lib/render.mjs'),path.join(destination,'lib/render.mjs'));
+const publicDir=path.join(destination,'public');
+await mkdir(publicDir,{recursive:true});
+await copyFile(path.join(repo,'manifest.webmanifest'),path.join(publicDir,'manifest.webmanifest'));
+await cp(path.join(repo,'icons'),path.join(publicDir,'icons'),{recursive:true});
+console.log('Interface commune préparée pour Android.');

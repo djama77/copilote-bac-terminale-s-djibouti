@@ -11,7 +11,7 @@
 </head>
 <body>
   <div class="app-shell">
-    <header class="topbar">
+    <header id="home" class="topbar">
       <div>
         <div class="eyebrow">TERMINALE S • DJIBOUTI</div>
         <h1>Copilote Bac</h1>
@@ -213,11 +213,16 @@
 
       <section class="assistant-panel" id="assistantPanel">
         <div class="assistant-head"><div class="avatar">AI</div><div><strong>Assistant Copilote</strong><span id="statusText">Prêt</span></div></div>
+        <p class="privacy-note">Les messages sont conservés sur cet appareil. Les documents joints sont envoyés au service IA pour cette demande et ne sont pas conservés dans l’historique. Nouvelle conversation efface les messages locaux.</p>
         <div class="assistant-tools"><button id="newChatBtn" class="ghost-btn" type="button">＋ Nouvelle conversation</button></div>
         <div id="chatHistory" class="chat-history" aria-live="polite"></div>
         <div class="composer">
+          <label class="sr-only" for="promptInput">Ta question ou ta consigne</label>
           <textarea id="promptInput" rows="3" placeholder="Exemple : /photo-corrige — corrige cet exercice étape par étape"></textarea>
-          <div class="attachments" id="attachmentPreview" hidden><img id="previewImage" alt="Aperçu de la pièce jointe sélectionnée" /><span id="pdfPreviewName" aria-live="polite"></span><button id="removeImage" class="remove" aria-label="Retirer la photo">×</button></div>
+          <div class="attachments" id="attachmentPreview" hidden><img id="previewImage" alt="Aperçu de la pièce jointe sélectionnée" /><label id="pageRange" hidden>Pages du PDF (6 maximum par envoi)
+            <input id="pages" type="text" inputmode="text" placeholder="Ex. 1-4" size="8" />
+          </label><span id="pdfPreviewName" aria-live="polite"></span><button id="removeImage" class="remove" aria-label="Retirer le document">×</button></div>
+          <small>À l’envoi, le tuteur IA reçoit les pages choisies et les échanges récents. Masque les données personnelles. Pour une nouvelle question sur une figure, joins-la à nouveau.</small>
           <div class="composer-actions">
             <label class="upload-btn"><input id="photoInput" type="file" accept="image/*" hidden />🖼️ Galerie</label>
             <label class="upload-btn"><input id="cameraInput" type="file" accept="image/*" capture="environment" hidden />📷 Prendre une photo</label>
@@ -228,8 +233,8 @@
         <div class="demo-response" id="demoResponse" hidden><strong id="responseTitle">Copilote Bac</strong><p id="demoText"></p><small id="responseNote"></small></div>
       </section>
     </main>
-    <nav class="bottom-nav" aria-label="Navigation principale"><button class="active">⌂<span>Accueil</span></button><button data-scroll="subjects">▦<span>Matières</span></button><button data-scroll="assistantPanel">✦<span>Assistant</span></button></nav>
+    <nav class="bottom-nav" aria-label="Navigation principale"><button class="active" data-scroll="home">⌂<span>Accueil</span></button><button data-scroll="subjects">▦<span>Matières</span></button><button data-scroll="assistantPanel">✦<span>Assistant</span></button></nav>
   </div>
-  <script src="./app.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>
