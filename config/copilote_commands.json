@@ -4,6 +4,7 @@
     "/photo-corrige": "Lire une photo et corriger l'exercice.",
     "/transcription": "Transcrire fidèlement sans résoudre.",
     "/corrige": "Donner un corrigé complet et pédagogique.",
+    "/corrige-annale": "Corriger le sujet fourni en citant les pages jointes et en indiquant le statut de la correction.",
     "/corrige-court": "Donner une correction courte : formule, calcul, résultat.",
     "/explique-simple": "Expliquer avec des mots simples et un exemple.",
     "/indice": "Donner des indices progressifs.",
@@ -27,3 +28,4 @@
     "/maths-cripen": "Utiliser le programme, le manuel CRIPEN Terminale S et les annales Bac S comme références Mathématiques."
   }
 }
+

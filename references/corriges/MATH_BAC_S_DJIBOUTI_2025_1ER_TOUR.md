@@ -48,9 +48,9 @@ et la suite est définie par (u_0=2) et (u_{n+1}=f(u_n)).
 
 \\[u_2=\\frac{4+7\\times1,5}{10+1,5}=\\frac{14,5}{11,5}\\approx1,26.\\]
 
-En poursuivant avec la valeur non arrondie de (u_2), le corrigé donne (u_3\\approx1,131).
+En poursuivant avec la valeur non arrondie de (u_2), on obtient (u_3=295/259\\approx1,139). La valeur 1,131 précédemment transcrite est incompatible avec la relation de récurrence ; la provenance de cette erreur reste à vérifier sur le PDF source.
 
-Valeurs indicatives : (u_0=2), (u_1=1,5), (u_2\\approx1,26), (u_3\\approx1,131).
+Valeurs indicatives : (u_0=2), (u_1=1,5), (u_2\\approx1,26), (u_3\\approx1,139).
 
 ### 2. Sens de variation de (f)
 

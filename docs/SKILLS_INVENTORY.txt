@@ -32,3 +32,6 @@
 32_spaced_revision_engine
 33_photo_exercise_corrector
 34_math_cripen_reference
+35_bac_preparation_coach
+36_correction_pedagogique_structuree
+37_modele_correction_svt_cripen

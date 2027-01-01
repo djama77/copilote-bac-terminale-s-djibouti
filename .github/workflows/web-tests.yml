@@ -1,0 +1,28 @@
+name: Web and tutor tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - name: Prepare shared Android interface
+        run: node android-web/scripts/prepare-web.mjs
+        env:
+          VITE_TUTOR_API_URL: https://copilote-bac-terminale-s-djibouti.vercel.app/api/tutor
+      - name: Verify Android production bundle
+        working-directory: android-web
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+        env:
+          VITE_TUTOR_API_URL: https://copilote-bac-terminale-s-djibouti.vercel.app/api/tutor

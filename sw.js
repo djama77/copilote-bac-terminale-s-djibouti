@@ -1,6 +1,6 @@
-const CACHE = "copilote-bac-v7";
+const CACHE = "copilote-bac-v9-fixes";
 const BASE = new URL("./", self.registration.scope);
-const ASSETS = ["", "index.html", "styles.css", "app.js", "manifest.webmanifest"].map(path => new URL(path, BASE).href);
+const ASSETS = ["", "index.html", "styles.css", "app.js", "manifest.webmanifest", "lib/render.mjs", "icons/icon-192.png", "icons/icon-512.png"].map(path => new URL(path, BASE).href);
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)));
